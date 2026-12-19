@@ -70,8 +70,8 @@ $K(n, m) = [\im(D_K), \im(D_K)] \cong H(n-1, m') \otimes_{\F} A(1, (m_n))$
 of dimension $2^{m_n}(2^{|m'|} - 2)$. For every triple
 $(n, m_1, m_2) \neq (3, 1, 1)$, the quotient $K'/N(K')$ is simple and
 isomorphic to $H/N(H)$, with $N(K')$ coinciding with both the nilradical
-and the solvable radical, under all three standard interpretations of
-under all three standard interpretations of $K(n, m)$. In the excluded
+and the solvable radical, under the three interpretations of $K(n, m)$
+considered here. In the excluded
 case $(n, m_1, m_2) = (3, 1, 1)$ (writing $q = 2^{m_3}$), the derived
 algebras have dimensions $0$, $2q$, and $q$ respectively under the three
 interpretations, and in all three cases $K'/N(K') = H/N(H) = 0$ is the
@@ -80,15 +80,18 @@ Brough and Eick (2015): $\dim \ker(D_K) = 2^{m_n} \ge 2$ in characteristic
 $2$, and $\dim W(1, (l))' = 2^l - 1$ (rather than $2^{l-1}$ as printed in
 their Figure 1).
 
-All proofs of Theorems~1.1 and~1.2 are analytical and self-contained. In
-Appendix~A we document the author-run companion verification suite in
-\texttt{brough-eick-cartan-char2} (exact integer/bitmask $\F_2$ checks on
-selected finite parameter tuples, independent \texttt{math.comb}, $\F_4$,
-and $50$-digit checks, and $35$ Pure-\texttt{Init} Lean 4.36.0 lemmas on
-the abstract arithmetic, canonical-subspace, arithmetic-inequality, and
-filtration foundations, reported with axioms in
-$\{\texttt{propext}, \texttt{Quot.sound}\}$; the concrete algebras
-$H, S, K$ and explicit map $\Phi$ are not formalized in Lean).
+All proofs of Theorems~1.1 and~1.2 are purely algebraic and
+computer-independent (invoking only the cited structural and simplicity
+results of Brough and Eick~\cite{BE15} and Strade and
+Farnsteiner~\cite{SFa88}). In Appendix~A we document the author-run
+companion verification suite in \texttt{brough-eick-cartan-char2} (exact
+integer/bitmask $\F_2$ checks on selected finite parameter tuples,
+independent \texttt{math.comb}, $\F_4$, and $50$-digit checks, and $35$
+Pure-\texttt{Init} Lean 4.36.0 lemmas on the abstract arithmetic,
+canonical-subspace, arithmetic-inequality, and filtration foundations,
+reported with axioms in $\{\texttt{propext}, \texttt{Quot.sound}\}$; the
+concrete algebras $H, S, K$ and explicit map $\Phi$ are not formalized in
+Lean).
 \end{abstract}
 
 \section{Introduction and Main Results}
@@ -190,8 +193,8 @@ Then:
   \]
   as a Lie algebra over $\F$, with $\dim K(n, m) = 2^{m_n}(2^{|m'|} - 2)$.
 \item[\textup{(c)}] Assume $(n, m_1, m_2) \neq (3, 1, 1)$. Then $H$ is
-  perfect ($H' = H$), and under all three standard interpretations of
-  $K$ (namely $K = [\im(D_K), \im(D_K)]$, $K = \im(D_K)$, or
+  perfect ($H' = H$), and under the three interpretations of $K$
+  considered here (namely $K = [\im(D_K), \im(D_K)]$, $K = \im(D_K)$, or
   $K = (A(n, m), \langle \cdot, \cdot \rangle)'$), the unique maximal
   solvable ideal (solvable radical) and the unique maximal nilpotent ideal
   (nilradical) of $K'$ coincide as $N(K')$. The quotient $K'/N(K')$ is
@@ -318,8 +321,9 @@ odd then $a + b$ is even and $\binom{a+b}{a} \equiv 0 \pmod 2$; in the
 other three parity cases, writing $q_a = \lfloor a/2 \rfloor$ and
 $q_b = \lfloor b/2 \rfloor$, one has $q_a, q_b < 2^{m-1} \le q_a + q_b$,
 and the induction hypothesis gives $\binom{q_a+q_b}{q_a} \equiv 0 \pmod 2$.
-(Parts~(b) and~(c) are also formalized in Pure-\texttt{Init} Lean 4.36.0;
-see Appendix~A.)
+(The central-binomial congruence in~(b) and the overflow identity in~(c)
+are also formalized in Pure-\texttt{Init} Lean 4.36.0; the concrete
+divided-power consequence $(X^a)^2 = 0$ is proved analytically above.)
 \end{proof}
 
 For $1 \le j \le n$, the special partial derivation $D_j$ on $A(n, m)$ is
@@ -386,7 +390,9 @@ gives $1 \in P'$). Therefore
 \]
 and since $\ker D_H = \F 1 \subseteq P'$, the Hamiltonian algebra
 $H(n, m) = [\im(D_H), \im(D_H)] = D_H(P') \cong P'/\F 1$ has basis
-$\{h_a := D_H(X^a) : 0 < a < \tau\}$ and dimension $2^{|m|} - 2$. It
+$\{h_a := D_H(X^a) : 0 < a < \tau\}$ and dimension $2^{|m|} - 2$. For any
+$f \in A(n, m)$ we also write $h_f := D_H(f)$ (extending $h_a$ linearly,
+with $h_1 = 0$). It
 inherits the $\Z$-grading $H(n, m) = \bigoplus_{d \ge -1} H_d$ with
 $\deg(h_a) = |a| - 2$. In characteristic $2$, $H(n, m)$ is simple for
 every even $n \ge 4$ (\cite[Theorem~4(a)]{BE15}), so
@@ -607,7 +613,7 @@ $S_d$ with $d \ge 1$ is spanned by $D_{ij}(X^a)$ with $|a| = d + 2 \ge 3$.)
 If $m_2 = 1$, then $D_2^2 = 0$, so $D_2 \in V(S)$.
 
 For $i \in J_H = \{r \in \{1, 2, 3\} : m_r \ge 2\}$, pick
-$\{i, j, k\} = \{1, 2, 3\}$. Since $m_i \ge 2$, we have
+$\{i, j, k\} = \{1, 2, 3\}$ with $j < k$. Since $m_i \ge 2$, we have
 $2 \le 2^{m_i} - 1$, so $X_i^{(2)} D_k = D_{jk}(X_i^{(2)} X_j) \in S_1$.
 Every $\ad(w)$ ($w \in S$) maps $S_1$ into $\bigoplus_{d \ge 0} S_d$, while
 for any $x = \sum_{r \in J_H} \mu_r D_r$ ($\mu_r \in \F$), the
@@ -1293,8 +1299,8 @@ $62$). For Conjecture~2, the differential-algebra splitting
 $A(2r, m') \otimes_{\F} A(1, (m_n)) \xrightarrow{\sim} A(n, m)$ yields
 $K(n, m) \cong H(n-1, m') \otimes_{\F} A(1, (m_n))$ for all odd $n \ge 3$,
 establishing that $K'/N(K')$ is simple and isomorphic to $H/N(H)$ for all
-$(n, m_1, m_2) \neq (3, 1, 1)$ under all three standard interpretations of
-$K(n, m)$, while in the excluded case $(n, m_1, m_2) = (3, 1, 1)$
+$(n, m_1, m_2) \neq (3, 1, 1)$ under the three interpretations of
+$K(n, m)$ considered here, while in the excluded case $(n, m_1, m_2) = (3, 1, 1)$
 (writing $q = 2^{m_3}$) the derived algebras have dimensions $0$, $2q$,
 and $q$ respectively and satisfy $K'/N(K') = H/N(H) = 0$ (trivial, not
 simple). We also record the exact kernel dimension
@@ -1332,7 +1338,7 @@ File & Exact command & Reported scope (author-run) \\
 \texttt{verify/verify\_zero\_float.py} & \texttt{python3 verify/verify\_zero\_float.py -{}-check} & Pure-stdlib integer/bitmask $\F_2$ verifier; AST audit \texttt{(0,0,0)}; byte-identical replay against \texttt{verify/certificate.json}. Checks Table~\ref{tab:thm1} ($13$ selected triples, dim $\le 126$), Table~\ref{tab:iso} ($7$ tuples, $14509$ bracket pairs, $0$ mismatches), $\codim_{\ker(\divop)} S(3, (m_1, m_2, 1)) = 3$ for $4$ tuples ($(1,1)$, $(2,1)$, $(2,2)$, $(3,1)$), Lemma~\ref{lem:squaring} on $(2,1,2,1)$ and $(2,2,2,1)$ ($58 + 122$ $H$-monomials, $84 + 180$ $S$-generators, $0$ Poisson $X^\tau$-hits), Table~\ref{tab:thm2} ($13$ tuples with $K = [\im(D_K), \im(D_K)]$, $n \in \{3, 5\}$, dim $\le 64$, raw $W(n,m)$ bracket checks on all pairs), perfection and quotient of $H(2,(1,m_2))$ ($m_2 \in \{2,3,4\}$), and LCS nilpotency class for $(m_2, m_n) \in \{(2,1), (2,2), (3,1)\}$. \\
 \texttt{verify/hp\_check.py} & \texttt{python3 verify/hp\_check.py} & Independent cross-check using \texttt{math.comb} (no bitmask shortcut): $2197$ Chu-Vandermonde checks ($a, b \le 12$), $651$ Lucas overflow checks ($m \le 5$), non-prime field $\F_4$ check on $H(4,(2,1,2,1))$ ($15$ nonzero $(\lambda, \mu) \in \F_4^2$ pairs), and $50$-digit \texttt{mpmath} check of all $13 + 13$ dimension rows. \\
 \texttt{scripts/check\_tex\_parity.py} & \texttt{python3 scripts/check\_tex\_parity.py} & Parses real table cells in Tables~\ref{tab:thm1} to~\ref{tab:lean} and checks exact equality of Tables~\ref{tab:thm1} to~\ref{tab:thm2} with \texttt{verify/certificate.json} (and row count $35$ for Table~\ref{tab:lean}), plus hygiene checks (ASCII, dashes, path leaks). \\
-\texttt{tests/test\_all.py} & \texttt{pytest -v -W error tests/test\_all.py} & $8$ tests covering replay, AST audit, Theorem~1, Theorem~2, perfection, nilpotency, \texttt{hp\_check.py}, TeX parity, and LF \texttt{SHA256SUMS}. \\
+\texttt{tests/test\_all.py} & \texttt{pytest -v -W error tests/test\_all.py} & $8$ tests covering replay, AST audit (counts of float/complex literals, forbidden imports, and forbidden calls), Theorem~1.1, Theorem~1.2, perfection, nilpotency, \texttt{hp\_check.py}, TeX parity, and LF \texttt{SHA256SUMS}. \\
 \texttt{lean/} & \texttt{lake build \&\& lake env lean AuditAxioms.lean \&\& lake env leanchecker -{}-fresh CartanChar2} & Pure-\texttt{Init} Lean 4.36.0 (\texttt{-DwarningAsError=true}, zero Mathlib, zero \texttt{sorry}, zero \texttt{Classical.choice}, zero \texttt{native\_decide}, zero \texttt{Lean.ofReduceBool}). Reports checks on the $35$ abstract lemmas listed in Table~\ref{tab:lean}. \\
 \bottomrule
 \end{tabular}
@@ -1394,8 +1400,8 @@ Theorem name & Module & Scope & Axioms \\
 \texttt{inV\_preserved\_by\_iso} & \texttt{CanonicalSubspace} & $V(L)$ invariant under Lie isomorphisms & none \\
 \texttt{inK1\_preserved\_by\_iso} & \texttt{CanonicalSubspace} & $K_1(L)$ invariant under Lie isomorphisms & none \\
 \texttt{thm1\_dim\_H4\_eq\_S3} & \texttt{CanonicalSubspace} & $2^{|m'|+1}-2=2(2^{|m'|}-1)$ & \texttt{[propext, Quot.sound]} \\
-\texttt{thm1\_codim\_sep\_m2\_eq\_1} & \texttt{CanonicalSubspace} & Arith.\ ineq.\ $2^{|m'|+1}-13\neq 2^{|m'|+1}-11$ & \texttt{[propext, Quot.sound]} \\
-\texttt{thm1\_codim\_sep\_m2\_ge\_2} & \texttt{CanonicalSubspace} & Arith.\ ineq.\ $2^{|m'|+1}-14\neq 2^{|m'|+1}-13$ & \texttt{[propext, Quot.sound]} \\
+\texttt{thm1\_codim\_sep\_m2\_eq\_1} & \texttt{CanonicalSubspace} & Arith.\ ineq.\ $2^{|m'|+1}-13\neq 2^{|m'|+1}-11$ ($m_1,m_3\ge 2, m_2=1$, $\N$-sub) & \texttt{[propext, Quot.sound]} \\
+\texttt{thm1\_codim\_sep\_m2\_ge\_2} & \texttt{CanonicalSubspace} & Arith.\ ineq.\ $2^{|m'|+1}-14\neq 2^{|m'|+1}-13$ ($m_1,m_2,m_3\ge 2$, $\N$-sub) & \texttt{[propext, Quot.sound]} \\
 \texttt{thm2\_dim\_K} & \texttt{CanonicalSubspace} & $2^{m_n}(2^s-2)=2^{s+m_n}-2^{m_n+1}$ & \texttt{[propext, Quot.sound]} \\
 \texttt{thm2\_DK\_non\_injective} & \texttt{CanonicalSubspace} & $2^{s+m_n}-2^{m_n}<2^{s+m_n}$ & \texttt{[propext, Quot.sound]} \\
 \texttt{witt\_dim\_gt\_typo} & \texttt{CanonicalSubspace} & $2^{m_2-1}<2^{m_2}-1$ for $m_2\ge 2$ & \texttt{[propext, Quot.sound]} \\
