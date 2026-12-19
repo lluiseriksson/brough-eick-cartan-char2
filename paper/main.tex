@@ -71,18 +71,24 @@ of dimension $2^{m_n}(2^{|m'|} - 2)$. For every triple
 $(n, m_1, m_2) \neq (3, 1, 1)$, the quotient $K'/N(K')$ is simple and
 isomorphic to $H/N(H)$, with $N(K')$ coinciding with both the nilradical
 and the solvable radical, under all three standard interpretations of
-$K(n, m)$; in the excluded case $(n, m_1, m_2) = (3, 1, 1)$, both $K' = 0$
-and $H/N(H) = 0$ are trivial. We also correct two minor errata in
+under all three standard interpretations of $K(n, m)$. In the excluded
+case $(n, m_1, m_2) = (3, 1, 1)$ (writing $q = 2^{m_3}$), the derived
+algebras have dimensions $0$, $2q$, and $q$ respectively under the three
+interpretations, and in all three cases $K'/N(K') = H/N(H) = 0$ is the
+trivial zero Lie algebra (not simple). We also note two minor errata in
 Brough and Eick (2015): $\dim \ker(D_K) = 2^{m_n} \ge 2$ in characteristic
 $2$, and $\dim W(1, (l))' = 2^l - 1$ (rather than $2^{l-1}$ as printed in
 their Figure 1).
 
-Supporting exact integer/bitmask verification over $\F_2$, independent
-cross-checks using factorial binomial coefficients, the non-prime field
-$\F_4$, and $50$-digit arithmetic, together with a Pure-\texttt{Init}
-Lean 4.36.0 formalization of $35$ core algebraic and combinatorial lemmas
-(using only axioms contained in $\{\texttt{propext}, \texttt{Quot.sound}\}$),
-are documented in Appendix~A.
+All proofs of Theorems~1.1 and~1.2 are analytical and self-contained. In
+Appendix~A we document the author-run companion verification suite in
+\texttt{brough-eick-cartan-char2} (exact integer/bitmask $\F_2$ checks on
+selected finite parameter tuples, independent \texttt{math.comb}, $\F_4$,
+and $50$-digit checks, and $35$ Pure-\texttt{Init} Lean 4.36.0 lemmas on
+the abstract arithmetic, canonical-subspace, arithmetic-inequality, and
+filtration foundations, reported with axioms in
+$\{\texttt{propext}, \texttt{Quot.sound}\}$; the concrete algebras
+$H, S, K$ and explicit map $\Phi$ are not formalized in Lean).
 \end{abstract}
 
 \section{Introduction and Main Results}
@@ -98,13 +104,13 @@ $K(n, m)$ need not be simple.
 In 2015, Tara Brough and Bettina Eick \cite{BE15} analyzed the simple
 constituents of the graded Lie algebras of Cartan types $W$, $S$, and $H$
 in characteristic $2$, establishing the list of simple constituents (see
-\cite[Figure~1 and Theorems~1, 2, 3]{BE15}) and proposing two explicit
+\cite[Figure~1 and Theorems~2, 3, 4]{BE15}) and proposing two explicit
 conjectures based on GAP computations:
 
 \begin{itemize}
 \item \textbf{Conjecture 1 (\cite[Section~1]{BE15}).}
   $H(4, (m_1, m_2, m_3, 1)) \cong S(3, (m_1, m_2, m_3))$ in characteristic $2$.
-\item \textbf{Conjecture 2 (\cite[Section~6]{BE15}).}
+\item \textbf{Conjecture 5 (\cite[Section~6]{BE15}, referred to below as Conjecture 2).}
   Let $\operatorname{char}(\F) = 2$ and $K = K(n, m)$ for $n \in \N$ odd
   and $m \in \N^n$. Then $K'/N(K')$ is simple and is isomorphic to
   $H/N(H)$, where $H = H(n-1, (m_1, \dots, m_{n-1}))$.
@@ -132,9 +138,10 @@ More precisely:
 \begin{enumerate}
 \item[\textup{(a)}] If $\min(m_1, m_3) = 1$, then swapping the symplectic
   coordinates $(X_1, X_3)$ if necessary so that $m_3 = 1$, there is an
-  explicit closed-form Lie algebra isomorphism
+  explicit closed-form (ungraded) Lie algebra isomorphism
   $\Phi : H(4, (m_1, m_2, 1, 1)) \xrightarrow{\sim} S(3, (m_1, m_2, 1))$
-  over $\F$ (Proposition~\ref{prop:thm1-iso}).
+  over $\F$ (Proposition~\ref{prop:thm1-iso}). It does not preserve the
+  standard $\Z$-gradings, since $\dim H_{-1} = 4 \neq 3 = \dim S_{-1}$.
 \item[\textup{(b)}] If $\min(m_1, m_3) \ge 2$, then
   $H(4, (m_1, m_2, m_3, 1)) \not\cong S(3, (m_1, m_2, m_3))$ over $\F$.
   For the canonical characteristic-$2$ subspace
@@ -193,10 +200,21 @@ Then:
   which case $K'/N(K') \cong W(1, (\max(m_1, m_2)))'$ of dimension
   $2^{\max(m_1, m_2)} - 1$.
 \item[\textup{(d)}] In the excluded case $n = 3$ and $(m_1, m_2) = (1, 1)$
-  (for any $m_3 \ge 1$), $H(2, (1, 1))$ is $2$-dimensional abelian, so
-  $K(3, (1, 1, m_3)) \cong H(2, (1, 1)) \otimes_{\F} B$ is abelian of
-  dimension $2^{m_3 + 1}$. Under all three interpretations, $K' = 0$ and
-  $H/N(H) = 0$ (the zero Lie algebra, which is trivial rather than simple).
+  (for any $m_3 \ge 1$, writing $q = 2^{m_3}$), $H(2, (1, 1))$ is
+  $2$-dimensional abelian, so $H(2, (1, 1)) \otimes_{\F} B$ is abelian of
+  dimension $2q$. The derived algebras under the three interpretations of
+  $K$ are distinct:
+  \begin{itemize}
+  \item for $K = [\im(D_K), \im(D_K)]$ ($\dim K = 2q$), $K' = 0$;
+  \item for $K = \im(D_K)$ ($\dim K = 3q$), $K' \cong H(2, (1, 1)) \otimes_{\F} B$
+    is abelian of dimension $2q$;
+  \item for $K = (A(n, m), \langle \cdot, \cdot \rangle)'$ ($\dim K = 3q$),
+    $K' = \Psi(\F 1 \otimes B)$ is central (abelian) of dimension $q$.
+  \end{itemize}
+  In all three cases, $K'/N(K') = 0$ and $H/N(H) = 0$ (the zero Lie
+  algebra, which is trivial rather than simple), so the unqualified
+  simplicity assertion of \cite[Conjecture~5]{BE15} fails on this
+  exceptional locus and holds for all $(n, m_1, m_2) \neq (3, 1, 1)$.
 \end{enumerate}
 \end{theorem}
 
@@ -205,18 +223,23 @@ Then:
 Two minor slips in \cite{BE15} affect statements in characteristic $2$:
 \begin{enumerate}
 \item In \cite[Section~6]{BE15}, the text states that $D_K$ is injective
-  and that $K(n, m)$ has dimension $\dim(A(n, m))$. This holds for odd
-  characteristic (since $f_n = 2f - \sum \sigma(j) X^{\epsilon_j} f_{j'}$
-  recovers $f$ via $2 \neq 0$), but fails in characteristic $2$, where
-  $2 = 0$ produces the $2^{m_n}$-dimensional kernel
-  $\Psi(\F 1 \otimes A(1, (m_n)))$ (Lemma~\ref{lem:ker-dk}).
+  and that $K(n, m)$ has dimension $\dim(A(n, m))$. For odd characteristic
+  $p > 2$, $D_K$ is indeed injective (since
+  $f_n = 2f - \sum_{j=1}^{2r} \sigma(j) X^{\epsilon_j} f_{j'}$ recovers
+  $f$ via $2 \neq 0$, see \cite[Chapter~4, Section~5]{SFa88}); note,
+  however, that the derived image $[\im(D_K), \im(D_K)]$ itself has
+  codimension $1$ in $\im(D_K)$ when $p \mid (n + 3)$, so its dimension
+  is $p^{|m|} - 1$ rather than $p^{|m|}$ in that congruence class. In
+  characteristic $2$, $D_K$ fails even to be injective, with
+  $\dim \ker(D_K) = 2^{m_n} \ge 2$ (Lemma~\ref{lem:ker-dk}), and
+  $\dim [\im(D_K), \im(D_K)] = 2^{|m|} - 2^{m_n + 1}$.
 \item In \cite[Figure~1]{BE15}, the dimension of $W(1, (l))'$ is printed
-  as $2^{l-1}$, whereas \cite[Theorem~1]{BE15} and its proof establish
+  as $2^{l-1}$, whereas \cite[Theorem~2]{BE15} and its proof establish
   $\dim W(1, (l))' = \dim W(1, (l)) - 1 = 2^l - 1$. For $l \ge 2$ one has
   $2^{l-1} < 2^l - 1$.
 \end{enumerate}
-Neither slip alters the validity of Conjecture~2 outside the trivial case
-$(n, m_1, m_2) = (3, 1, 1)$.
+Neither slip alters the validity of \cite[Conjecture~5]{BE15} outside the
+exceptional case $(n, m_1, m_2) = (3, 1, 1)$.
 \end{remark}
 
 \subsection{Conventions and Scope}
@@ -258,7 +281,10 @@ of dimension $2^{|m|}$, with commutative associative multiplication
 \]
 where $\binom{c}{a} = \prod_{i=1}^n \binom{c_i}{a_i} \pmod 2 \in \F_2 \subseteq \F$.
 We write $X_i^{(k)}$ for $X^{k e_i}$ and $X_i$ for $X_i^{(1)}$. Note that
-$X_i^{(k)}$ is defined for $0 \le k \le \tau_i = 2^{m_i} - 1$.
+$X_i^{(k)}$ is defined for $0 \le k \le \tau_i = 2^{m_i} - 1$. By
+convention, we extend this notation by zero outside the admissible box:
+$X^a := 0$ whenever $a \in \Z^n$ fails to satisfy $0 \le a \le \tau$, and
+$\binom{c}{a} := 0$ whenever $a < 0$, $c < 0$, or $a > c$.
 
 \begin{lemma}[Lucas mod-2 consequences]
 \label{lem:lucas}
@@ -269,7 +295,7 @@ For all integers $a, b, c \ge 0$ and $m \ge 1$:
   expansion of $c$ (equivalently, $a \mathbin{\&} (c - a) = 0$ when
   $a \le c$).
 \item[\textup{(b)}] For every $a \ge 1$, $\binom{2a}{a} \equiv 0 \pmod 2$.
-  Consequently, for every nonzero multi-index $a \in \Z_{\ge 0}^n$,
+  Consequently, for every nonzero admissible multi-index $0 < a \le \tau$,
   $(X^a)^2 = 0$ in $A(n, m)$.
 \item[\textup{(c)}] If $0 \le a < 2^m$, $0 \le b < 2^m$, and
   $a + b \ge 2^m$, then $\binom{a+b}{a} \equiv 0 \pmod 2$.
@@ -279,10 +305,14 @@ For all integers $a, b, c \ge 0$ and $m \ge 1$:
 \begin{proof}
 Part~(a) is Lucas's theorem modulo $2$. Part~(b) follows from
 $\binom{2a}{a} = \binom{2a-1}{a-1} + \binom{2a-1}{a} = 2\binom{2a-1}{a-1} \equiv 0 \pmod 2$;
-for $a \neq 0$, some $a_i \ge 1$, so $\binom{2a}{a}$ contains the even
-factor $\binom{2a_i}{a_i}$. For part~(c), we induct on $m$ using the
-doubling identities $\binom{2u}{2v} \equiv \binom{u}{v}$,
-$\binom{2u}{2v+1} \equiv 0$, $\binom{2u+1}{2v} \equiv \binom{u}{v}$, and
+for $0 < a \le \tau$, either $2a \not\le \tau$ (giving $(X^a)^2 = 0$ by
+truncation) or $2a \le \tau$ and some $a_i \ge 1$, so $\binom{2a}{a}$
+contains the even factor $\binom{2a_i}{a_i}$. For part~(c), we induct on
+$m$: in the base case $m = 1$, the only pair $(a, b)$ with $0 \le a, b < 2$
+and $a + b \ge 2$ is $(1, 1)$, for which $\binom{2}{1} = 2 \equiv 0 \pmod 2$.
+For the inductive step from $m - 1$ to $m$, we use the doubling identities
+$\binom{2u}{2v} \equiv \binom{u}{v}$, $\binom{2u}{2v+1} \equiv 0$,
+$\binom{2u+1}{2v} \equiv \binom{u}{v}$, and
 $\binom{2u+1}{2v+1} \equiv \binom{u}{v} \pmod 2$: if $a$ and $b$ are both
 odd then $a + b$ is even and $\binom{a+b}{a} \equiv 0 \pmod 2$; in the
 other three parity cases, writing $q_a = \lfloor a/2 \rfloor$ and
@@ -343,14 +373,26 @@ bit of $\tau_i = 2^{m_i} - 1$ is $1$. Thus the terms for $j$ and $j'$ both
 equal $X^\tau$ and cancel in characteristic $2$.
 \end{proof}
 
-By Lemma~\ref{lem:no-tau}, the Hamiltonian algebra
-$H(n, m) = [\im(D_H), \im(D_H)]$ has basis $\{h_a := D_H(X^a) : 0 < a < \tau\}$
-and dimension $2^{|m|} - 2$. It inherits the $\Z$-grading
-$H(n, m) = \bigoplus_{d \ge -1} H_d$ with $\deg(h_a) = |a| - 2$. In
-characteristic $2$, $H(n, m)$ is simple for every even $n \ge 4$
-(\cite[Theorem~3(a)]{BE15}), so $\ad : H(n, m) \to \mathrm{Der}(H(n, m))$
-is faithful (and in fact $H(n, m) \subseteq W(n, m)$ acts faithfully via
-$\ad(h_f)(h_g) = h_{\{f, g\}}$ by Lemma~\ref{lem:no-tau}).
+By Lemma~\ref{lem:no-tau}, the Poisson derived subalgebra
+$P' := \{A(n, m), A(n, m)\}$ is contained in
+$\operatorname{span}\{X^a : 0 \le a \le \tau,\, a \neq \tau\}$. Conversely,
+for every $0 \le a \le \tau$ with $a \neq \tau$, there exists an index
+$j \in \{1, \dots, n\}$ such that $a_j < \tau_j$, and then
+$\{X_{j'}, X^{a + e_j}\} = X^a \in P'$ (in particular, taking $a = 0$
+gives $1 \in P'$). Therefore
+\[
+  P' = \operatorname{span}\{X^a : 0 \le a \le \tau,\, a \neq \tau\}
+  \qquad (\dim_{\F} P' = 2^{|m|} - 1),
+\]
+and since $\ker D_H = \F 1 \subseteq P'$, the Hamiltonian algebra
+$H(n, m) = [\im(D_H), \im(D_H)] = D_H(P') \cong P'/\F 1$ has basis
+$\{h_a := D_H(X^a) : 0 < a < \tau\}$ and dimension $2^{|m|} - 2$. It
+inherits the $\Z$-grading $H(n, m) = \bigoplus_{d \ge -1} H_d$ with
+$\deg(h_a) = |a| - 2$. In characteristic $2$, $H(n, m)$ is simple for
+every even $n \ge 4$ (\cite[Theorem~4(a)]{BE15}), so
+$\ad : H(n, m) \to \mathrm{Der}(H(n, m))$ is faithful (and in fact
+$H(n, m) \subseteq W(n, m)$ acts faithfully via $\ad(h_f)(h_g) = h_{\{f, g\}}$
+by Lemma~\ref{lem:no-tau}).
 
 \begin{lemma}[Characteristic-$2$ squaring laws for $D_H$ and $D_{ij}$]
 \label{lem:squaring}
@@ -549,7 +591,8 @@ monomials $h_{X^a}$ with $|a| = 2$ and $a \le \tau$:
   $D_j(f) \in \F X_2$ for all $j \in \{1, 2, 3, 4\}$, which holds if and
   only if $f \in \F X_2^{(2)}$ (check: $D_2(X_2^{(2)}) = X_2$, and
   $D_1, D_3, D_4$ vanish on $X_2^{(2)}$, whereas $X_2 X_4$ has
-  $D_2(X_2 X_4) = X_4 \notin V(H)$). Hence $\dim(K_1(H) \cap H_0) = 1$, and
+  $D_2(X_2 X_4) = X_4$, so $[h_{X_2 X_4}, h_{X_4}] = h_{X_4} \notin V(H)$).
+  Hence $\dim(K_1(H) \cap H_0) = 1$, and
   \[
     \codim_H K_1(H) = 4 + (9 - 1) = 12.
   \]
@@ -612,7 +655,7 @@ cases.
 We now prove the sufficiency direction of Theorem~\ref{thm:conj1}.
 Let $m_1, m_2 \ge 1$ be integers and write $R = A(2, (m_1, m_2))$ with
 top exponent $\tau' = (\tau_1, \tau_2) = (2^{m_1}-1, 2^{m_2}-1)$ and
-$|R| = 2^{m_1+m_2}$. Define the subspaces
+$d_R := \dim_{\F} R = 2^{m_1+m_2}$. Define the subspaces
 \[
   \begin{aligned}
   R_a &= \operatorname{span}\{X^u : 0 \le u \le \tau',\, u \neq \tau'\}, &
@@ -620,7 +663,7 @@ $|R| = 2^{m_1+m_2}$. Define the subspaces
   R_d &= \operatorname{span}\{X^u : 0 \le u \le \tau',\, u \neq (0, 0)\}, & &
   \end{aligned}
 \]
-so $\dim(R_a \oplus R_b \oplus R_c \oplus R_d) = 4|R| - 2 = 2^{m_1+m_2+2} - 2$.
+so $\dim_{\F}(R_a \oplus R_b \oplus R_c \oplus R_d) = 4 d_R - 2 = 2^{m_1+m_2+2} - 2$.
 
 \begin{proposition}[Self-contained parametrization of $S(3, (m_1, m_2, 1))$]
 \label{prop:S3-param}
@@ -654,7 +697,7 @@ and $d \in R_d$ has zero constant term, $d = 0$.
   $\iota(0, 0, 0, d) = D_{12}(d X_3)$.
 \end{itemize}
 Thus $\im(\iota) \subseteq S(3, (m_1, m_2, 1))$, and since
-$\dim \im(\iota) = 4|R| - 2 = 2(2^{m_1+m_2+1} - 1) = \dim S(3, (m_1, m_2, 1))$,
+$\dim_{\F} \im(\iota) = 4 d_R - 2 = 2(2^{m_1+m_2+1} - 1) = \dim_{\F} S(3, (m_1, m_2, 1))$,
 equality holds.
 
 For completeness, we also verify directly that
@@ -704,10 +747,11 @@ is a Lie algebra isomorphism over $\F$.
 \end{proposition}
 
 \begin{proof}
-Since $\{h_{d + b X_3 + c X_4 + a X_3 X_4} : 0 < u < \tau\}$ is precisely
-the basis of $H(4, (m_1, m_2, 1, 1))$ (because $u_3 = u_4 = 0$ excludes
-$u = 0$, giving $d \in R_d$, and $u_3 = u_4 = 1$ excludes $u = \tau$,
-giving $a \in R_a$), Proposition~\ref{prop:S3-param} shows that $\Phi$ is
+The monomial basis $\{h_{X^u} : 0 < u < \tau\}$ of $H(4, (m_1, m_2, 1, 1))$
+splits according to $(u_3, u_4) \in \{0, 1\}^2$ into the four blocks
+$h_d$ ($d \in R_d$, excluding $u = 0$), $h_{b X_3}$ ($b \in R_b$),
+$h_{c X_4}$ ($c \in R_c$), and $h_{a X_3 X_4}$ ($a \in R_a$, excluding
+$u = \tau$). Hence Proposition~\ref{prop:S3-param} shows that $\Phi$ is
 an $\F$-linear bijection. Write $\Psi_0(a, b, c, d) = h_{d + b X_3 + c X_4 + a X_3 X_4}$.
 Because $\F$ has characteristic $2$ and $X_3^2 = X_4^2 = 0$, we check
 $[\iota(x), \iota(y)] = \iota(\Psi_0^{-1}([\Psi_0(x), \Psi_0(y)]))$ on all
@@ -795,9 +839,10 @@ isomorphic to $S(3, m')$ for the tuple $m'$ obtained by deleting that $1$.
 \end{corollary}
 
 Table~\ref{tab:thm1} reports the exact $\F_2$ invariants $V$ and $K_1$
-for all $13$ parameter triples with $m_1 + m_2 + m_3 \le 6$ (plus
-$(3, 2, 1)$), and Table~\ref{tab:iso} reports exhaustive bracket-pair
-verification of $\Phi$ from Proposition~\ref{prop:thm1-iso}.
+for $13$ representative parameter triples with $m_1 + m_2 + m_3 \le 6$,
+and Table~\ref{tab:iso} reports exhaustive bracket-pair verification of
+$\Phi$ from Proposition~\ref{prop:thm1-iso}. (Note that $\Phi$ is an
+ungraded Lie algebra isomorphism over $\F$, as $\dim H_{-1} = 4 \neq 3 = \dim S_{-1}$.)
 
 \begin{table}[htb]
 \centering
@@ -1063,61 +1108,88 @@ and $h_{X_1 X_2^{(j)}}$ ($0 \le j \le 2^{m_2} - 2$). We verify $H' = H$:
     = h_{X_1 X_2^{(2^{m_2}-2)}}.
   \end{align*}
 \end{itemize}
-Thus $H' = H$. Clearly $N(H)$ is abelian (all entries have zero $X_1$-degree),
-and $[h_{X_1 X_2^{(i)}}, h_{X_2^{(k)}}] = \binom{i+k-1}{i} h_{X_2^{(i+k-1)}} \in N(H)$,
-so $N(H)$ is an abelian ideal. Finally, define $\theta : H \to W(1, (m_2))'$
+Thus $H' = H$. Under our zero-extension convention (so $h_{X_2^{(r)}} = 0$
+for $r \le 0$ or $r \ge 2^{m_2}$, and $\binom{r}{k} = 0$ for $r < 0$ or
+$k > r$), $N(H)$ is abelian (all entries have zero $X_1$-degree), and for
+$0 \le i \le 2^{m_2} - 2$ and $1 \le k \le 2^{m_2} - 1$ we have
+\[
+  \bigl[h_{X_1 X_2^{(i)}},\, h_{X_2^{(k)}}\bigr]
+  = \begin{cases}
+      0 & \text{if } (i, k) = (0, 1) \text{ or } i + k - 1 \ge 2^{m_2}, \\
+      \binom{i+k-1}{i}\, h_{X_2^{(i+k-1)}} & \text{otherwise},
+    \end{cases}
+\]
+which lies in $N(H)$ (since $h_1 = 0$ when $(i, k) = (0, 1)$). So $N(H)$
+is an abelian ideal. Finally, define $\theta : H \to W(1, (m_2))'$
 by $\theta(h_{X_2^{(j)}}) = 0$ and $\theta(h_{X_1 X_2^{(j)}}) = X^{(j)} D_1$
-($0 \le j \le 2^{m_2} - 2$). The bracket
+($0 \le j \le 2^{m_2} - 2$). For all $0 \le i, j \le 2^{m_2} - 2$, the
+bracket vanishes when $i = j$ (including $i = j = 0$, by alternation in
+characteristic $2$), vanishes when $i + j - 1 \ge 2^{m_2}$ (by truncation),
+and for $i \neq j$ with $0 \le i + j - 1 \le 2^{m_2} - 1$ equals
 \[
   \bigl[h_{X_1 X_2^{(i)}},\, h_{X_1 X_2^{(j)}}\bigr]
-  = \left(\binom{i+j-1}{i} + \binom{i+j-1}{j}\right) h_{X_1 X_2^{(i+j-1)}}
+  = \left(\binom{i+j-1}{i} + \binom{i+j-1}{j}\right) h_{X_1 X_2^{(i+j-1)}}.
 \]
-matches the structure constants of $W(1, (m_2))'$ from
-\cite[Theorem~1]{BE15}: when $i + j - 1 > 2^{m_2} - 1$ both sides vanish,
-and when $i + j - 1 = 2^{m_2} - 1$ we have
+When $i + j - 1 = 2^{m_2} - 1$, this coefficient is
 $\binom{2^{m_2}-1}{i} + \binom{2^{m_2}-1}{j} \equiv 1 + 1 = 0 \pmod 2$
-by Lemma~\ref{lem:lucas}(a) (matching Lemma~\ref{lem:no-tau}). Since
-$W(1, (m_2))'$ is simple of dimension $2^{m_2} - 1$ for $m_2 \ge 2$
-(\cite[Theorem~1]{BE15}), $N(H) = \ker \theta$ is simultaneously the
-nilradical and the solvable radical of $H$.
+by Lemma~\ref{lem:lucas}(a) (matching Lemma~\ref{lem:no-tau}). Thus
+$\theta$ matches the structure constants of $W(1, (m_2))'$ from
+\cite[Theorem~2]{BE15} on every basis pair. Since $W(1, (m_2))'$ is
+simple of dimension $2^{m_2} - 1$ for $m_2 \ge 2$ (\cite[Theorem~2]{BE15}),
+$N(H) = \ker \theta$ is simultaneously the nilradical and the solvable
+radical of $H$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:conj2}]
 Part~(a) and the kernel statement in~(b) follow directly from
 Lemmas~\ref{lem:contact-derivs}, \ref{lem:psi-alg}, and~\ref{lem:ker-dk}.
-By those lemmas, $\im(D_K)$ is isomorphic as a Lie algebra to
-$(A(2r, m') / \F 1) \otimes_{\F} B$ with bracket
+Let $P := A(2r, m')$ equipped with its Poisson bracket $\{\cdot, \cdot\}_{2r}$,
+and let $P' = \{P, P\}_{2r} = \operatorname{span}\{X^{a'} : 0 \le a' \le \tau',\, a' \neq \tau'\}$
+(established in Section~2.2 using Lemma~\ref{lem:no-tau} and
+$\{X_{j'}, X^{a' + e_j}\}_{2r} = X^{a'}$). By Lemmas~\ref{lem:psi-alg}
+and~\ref{lem:ker-dk}, $\im(D_K)$ is isomorphic as a Lie algebra to
+$(P / \F 1) \otimes_{\F} B$ with bracket
 $[f \otimes u, g \otimes v] = \{f, g\}_{2r} \otimes uv$. Because $1 \in B$
-satisfies $1 \cdot u = u$ for all $u \in B$, the derived subalgebra is
+satisfies $1 \cdot u = u$ for all $u \in B$ and $\F 1 \subseteq P'$, the
+derived subalgebra satisfies $(P/\F 1)' = P'/\F 1 \cong H(n-1, m')$, and
+therefore
 \[
   K(n, m) = [\im(D_K), \im(D_K)]
-  \cong \bigl(A(2r, m') / \F 1\bigr)' \otimes_{\F} B
-  = H(n-1, m') \otimes_{\F} B,
+  \cong (P / \F 1)' \otimes_{\F} B
+  = (P' / \F 1) \otimes_{\F} B
+  \cong H(n-1, m') \otimes_{\F} B.
 \]
-since by Lemma~\ref{lem:no-tau} the Poisson derived subalgebra
-$\{A(2r, m'), A(2r, m')\}_{2r}$ contains no $X^{\tau'}$ term and thus
-projects isomorphically onto $H(n-1, m')$. Its dimension is
-$2^{m_n}(2^{|m'|} - 2)$. This completes~(b).
+Its dimension is $2^{m_n}(2^{|m'|} - 2)$. This completes~(b).
 
-For~(d), when $n = 3$ and $(m_1, m_2) = (1, 1)$, the algebra $H(2, (1, 1))$
-has basis $\{h_{X_1}, h_{X_2}\}$ with $\{X_1, X_2\} = 1 \equiv 0 \pmod{\F 1}$,
-so $H(2, (1, 1))$ is $2$-dimensional abelian. Hence
-$H \otimes_{\F} B$ is abelian of dimension $2^{m_3 + 1}$. Under all three
-interpretations of $K$:
+For~(d), when $n = 3$ and $(m_1, m_2) = (1, 1)$, write $q = 2^{m_3}$,
+$x = X_1$, and $y = X_2$. Then $P = \operatorname{span}\{1, x, y, xy\}$
+with $\{x, y\}_{2} = 1$, $\{x, xy\}_{2} = x$, and $\{y, xy\}_{2} = y$, so
+$P' = \operatorname{span}\{1, x, y\}$ ($\dim P' = 3$) and
+$P'' = \F 1$ ($\dim P'' = 1$). Consequently,
+$H(2, (1, 1)) \cong P'/\F 1$ is $2$-dimensional abelian, and
+$H(2, (1, 1))/N(H(2, (1, 1))) = 0$. The three interpretations of $K$
+behave as follows:
 \begin{itemize}
-\item if $K = [\im(D_K), \im(D_K)] \cong H \otimes_{\F} B$, then $K' = 0$;
-\item if $K = \im(D_K)$, then $K' \cong H \otimes_{\F} B$ is abelian, so
-  $N(K') = K'$ and $K'/N(K') = 0$;
-\item if $K = (A(n, m), \langle \cdot, \cdot \rangle)'$, then
-  $K / (K \cap \ker D_K) \cong H \otimes_{\F} B$ is abelian with central
-  kernel, so $K'$ is central (hence nilpotent) and $K'/N(K') = 0$.
+\item if $K = [\im(D_K), \im(D_K)] \cong H(2, (1, 1)) \otimes_{\F} B$
+  ($\dim K = 2q$), then $K' = 0$ and $K'/N(K') = 0$;
+\item if $K = \im(D_K) \cong (P/\F 1) \otimes_{\F} B$ ($\dim K = 3q$),
+  then $K' \cong (P'/\F 1) \otimes_{\F} B \cong H(2, (1, 1)) \otimes_{\F} B$
+  is abelian of dimension $2q$, so $N(K') = K'$ and $K'/N(K') = 0$;
+\item if $K = (A(n, m), \langle \cdot, \cdot \rangle)' \cong P' \otimes_{\F} B$
+  ($\dim K = 3q$), then $K' \cong P'' \otimes_{\F} B = \F 1 \otimes_{\F} B$
+  is central (hence abelian) of dimension $q$, so $N(K') = K'$ and
+  $K'/N(K') = 0$.
 \end{itemize}
-In all three cases, $H/N(H) = 0$ as well.
+Thus $K'/N(K') = H/N(H) = 0$ in all three cases (and the zero Lie algebra
+is not simple).
 
 For~(c), assume $(n, m_1, m_2) \neq (3, 1, 1)$. Then $H = H(n-1, m')$ is
-perfect: if $n \ge 5$, or if $n = 3$ and $\min(m_1, m_2) \ge 2$, then $H$
-is non-abelian simple by \cite[Theorem~3]{BE15} (with $N(H) = 0$); if
-$n = 3$ and $\min(m_1, m_2) = 1 < \max(m_1, m_2)$, then $H$ is perfect by
+perfect: if $n \ge 5$, then $H$ is non-abelian simple by
+\cite[Theorem~4(a)]{BE15} (with $N(H) = 0$); if $n = 3$ and
+$\min(m_1, m_2) \ge 2$, then $H \cong S(2, (m_1, m_2))'$ by
+\cite[Theorem~4(b)]{BE15}, which is non-abelian simple by
+\cite[Theorem~3(a)]{BE15} (with $N(H) = 0$); if $n = 3$ and
+$\min(m_1, m_2) = 1 < \max(m_1, m_2)$, then $H$ is perfect by
 Proposition~\ref{prop:H2-1-m2} (after swapping $X_1, X_2$ if $m_2 = 1$),
 with abelian ideal $N(H)$ and simple quotient
 $H/N(H) \cong W(1, (\max(m_1, m_2)))'$.
@@ -1157,9 +1229,13 @@ $I$ is simultaneously the unique maximal nilpotent ideal and the unique
 maximal solvable ideal of $H \otimes_{\F} B$, so $K'/N(K') \cong H/N(H)$.
 
 Finally, under the third interpretation
-$\widetilde{K} = (A(n, m), \langle \cdot, \cdot \rangle)'$, the derived
-subalgebra $\widetilde{K}'$ surjects onto $(H \otimes_{\F} B)' = H \otimes_{\F} B$
-with central kernel $Z = \widetilde{K}' \cap \ker(D_K)$. The preimage
+$\widetilde{K} = (A(n, m), \langle \cdot, \cdot \rangle)' \cong P' \otimes_{\F} B$,
+because $(n, m_1, m_2) \neq (3, 1, 1)$ we have $X_1, X_{1'} \in P'$ (since
+$e_1, e_{1'} < \tau'$), so $1 = \{X_1, X_{1'}\}_{2r} \in P''$. Together
+with $(P'/\F 1)' = H' = H = P'/\F 1$, this yields $P'' = P'$, and hence
+$\widetilde{K}' \cong P' \otimes_{\F} B$ surjects onto
+$(P'/\F 1) \otimes_{\F} B \cong H \otimes_{\F} B$ with central kernel
+$Z = \Psi(\F 1 \otimes_{\F} B) \subseteq \widetilde{K}'$. The preimage
 $\widetilde{I}$ of $I$ satisfies $\widetilde{I}^{2^{m_n}+1} \subseteq Z$,
 so $\widetilde{I}^{2^{m_n}+2} = 0$ (nilpotent, hence solvable), and
 $\widetilde{K}'/\widetilde{I} \cong (H \otimes_{\F} B)/I \cong H/N(H)$
@@ -1174,7 +1250,9 @@ Theorem~\ref{thm:conj2} across $13$ parameter tuples for $n = 3$ and $n = 5$.
 \centering
 \caption{Exact contact algebra dimensions over $\F_2$ confirming
 Theorem~\ref{thm:conj2} (source: \texttt{verify/certificate.json}). Here
-$K = [\im(D_K), \im(D_K)]$, $N = N(K')$, and $Q = K'/N(K') \cong H/N(H)$.}
+$K = [\im(D_K), \im(D_K)]$, $N = N(K')$, and $Q = K'/N(K') \cong H/N(H)$
+(for the other two interpretations of $K$ in the exceptional rows
+$(1,1,1)$ and $(1,1,2)$, see Theorem~\ref{thm:conj2}(d)).}
 \label{tab:thm2}
 \small
 \begin{tabular}{rlrrrrrrr}
@@ -1215,23 +1293,32 @@ $62$). For Conjecture~2, the differential-algebra splitting
 $A(2r, m') \otimes_{\F} A(1, (m_n)) \xrightarrow{\sim} A(n, m)$ yields
 $K(n, m) \cong H(n-1, m') \otimes_{\F} A(1, (m_n))$ for all odd $n \ge 3$,
 establishing that $K'/N(K')$ is simple and isomorphic to $H/N(H)$ for all
-$(n, m_1, m_2) \neq (3, 1, 1)$ (with both quotients equal to $0$ in the
-excluded abelian case $(3, 1, 1)$) under all three standard
-interpretations of $K(n, m)$, while recording the exact kernel dimension
-$\dim \ker(D_K) = 2^{m_n}$ and the corrected dimension
+$(n, m_1, m_2) \neq (3, 1, 1)$ under all three standard interpretations of
+$K(n, m)$, while in the excluded case $(n, m_1, m_2) = (3, 1, 1)$
+(writing $q = 2^{m_3}$) the derived algebras have dimensions $0$, $2q$,
+and $q$ respectively and satisfy $K'/N(K') = H/N(H) = 0$ (trivial, not
+simple). We also record the exact kernel dimension
+$\dim \ker(D_K) = 2^{m_n} \ge 2$ in characteristic $2$ (noting that for
+odd $p$, $D_K$ is injective while $[\im(D_K), \im(D_K)]$ has codimension
+$1$ when $p \mid (n + 3)$) and the corrected dimension
 $\dim W(1, (l))' = 2^l - 1$.
 
 \appendix
 
 \section{Reproducibility, Verification Artifacts, and Lean 4.36.0 Formalization}
 
-All computational proofs and formal checks are packaged in the companion
-MIT-licensed repository \texttt{brough-eick-cartan-char2} with LF line
-endings (\texttt{.gitattributes}) and a verified \texttt{SHA256SUMS}
-manifest. Every proof in the main text is purely algebraic and complete
-without computer assistance; the artifacts below provide independent
-machine-checked verification of all identities, tables, and core abstract
-lemmas.
+Every proof in Sections~2 to~4 is purely algebraic and complete without
+computer assistance. As optional supplemental material, the author-run
+verification suite is archived in the companion MIT-licensed repository
+\texttt{brough-eick-cartan-char2} with LF line endings
+(\texttt{.gitattributes}) and a \texttt{SHA256SUMS} manifest. A reader
+inspecting only this standalone LaTeX source cannot independently
+authenticate the repository build, test execution, Lean compilation, or
+axiom logs without running the commands listed below on that repository.
+The computational scripts check only the finite parameter ranges
+explicitly tabulated below, and the Lean 4.36.0 modules formalize only
+the abstract arithmetic, canonical-subspace, arithmetic-inequality, and
+filtration-nilpotency lemmas listed in Table~\ref{tab:lean}.
 
 \subsection{Scripts, Commands, and Finite Verification Ranges}
 
@@ -1240,35 +1327,39 @@ lemmas.
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{4.5cm}>{\raggedright\arraybackslash}p{6.6cm}}
 \toprule
-File & Exact command & Verified scope \\
+File & Exact command & Reported scope (author-run) \\
 \midrule
-\texttt{verify/verify\_zero\_float.py} & \texttt{python3 verify/verify\_zero\_float.py -{}-check} & Pure-stdlib integer/bitmask $\F_2$ verifier; AST audit \texttt{(0,0,0)}; byte-identical replay against \texttt{verify/certificate.json}. Checks Table~\ref{tab:thm1} ($13$ triples, dim $\le 126$), Table~\ref{tab:iso} ($7$ tuples, $14509$ bracket pairs, $0$ mismatches), $\ker(\divop)$ codim~$3$ for $4$ tuples, Lemma~\ref{lem:squaring} on $(2,1,2,1)$ and $(2,2,2,1)$ ($58 + 122$ $H$-monomials, $84 + 180$ $S$-generators, $0$ Poisson $X^\tau$-hits), Table~\ref{tab:thm2} ($13$ tuples, $n \in \{3, 5\}$, dim $\le 64$, raw $W(n,m)$ bracket checks on all pairs), perfection and quotient of $H(2,(1,m_2))$ ($m_2 \in \{2,3,4\}$), and LCS nilpotency class for $(m_2, m_n) \in \{(2,1), (2,2), (3,1)\}$. \\
+\texttt{verify/verify\_zero\_float.py} & \texttt{python3 verify/verify\_zero\_float.py -{}-check} & Pure-stdlib integer/bitmask $\F_2$ verifier; AST audit \texttt{(0,0,0)}; byte-identical replay against \texttt{verify/certificate.json}. Checks Table~\ref{tab:thm1} ($13$ selected triples, dim $\le 126$), Table~\ref{tab:iso} ($7$ tuples, $14509$ bracket pairs, $0$ mismatches), $\codim_{\ker(\divop)} S(3, (m_1, m_2, 1)) = 3$ for $4$ tuples ($(1,1)$, $(2,1)$, $(2,2)$, $(3,1)$), Lemma~\ref{lem:squaring} on $(2,1,2,1)$ and $(2,2,2,1)$ ($58 + 122$ $H$-monomials, $84 + 180$ $S$-generators, $0$ Poisson $X^\tau$-hits), Table~\ref{tab:thm2} ($13$ tuples with $K = [\im(D_K), \im(D_K)]$, $n \in \{3, 5\}$, dim $\le 64$, raw $W(n,m)$ bracket checks on all pairs), perfection and quotient of $H(2,(1,m_2))$ ($m_2 \in \{2,3,4\}$), and LCS nilpotency class for $(m_2, m_n) \in \{(2,1), (2,2), (3,1)\}$. \\
 \texttt{verify/hp\_check.py} & \texttt{python3 verify/hp\_check.py} & Independent cross-check using \texttt{math.comb} (no bitmask shortcut): $2197$ Chu-Vandermonde checks ($a, b \le 12$), $651$ Lucas overflow checks ($m \le 5$), non-prime field $\F_4$ check on $H(4,(2,1,2,1))$ ($15$ nonzero $(\lambda, \mu) \in \F_4^2$ pairs), and $50$-digit \texttt{mpmath} check of all $13 + 13$ dimension rows. \\
-\texttt{scripts/check\_tex\_parity.py} & \texttt{python3 scripts/check\_tex\_parity.py} & Parses real table cells in Tables~\ref{tab:thm1} to~\ref{tab:thm2} and checks exact equality with \texttt{verify/certificate.json}, plus hygiene checks (ASCII, dashes, path leaks). \\
+\texttt{scripts/check\_tex\_parity.py} & \texttt{python3 scripts/check\_tex\_parity.py} & Parses real table cells in Tables~\ref{tab:thm1} to~\ref{tab:lean} and checks exact equality of Tables~\ref{tab:thm1} to~\ref{tab:thm2} with \texttt{verify/certificate.json} (and row count $35$ for Table~\ref{tab:lean}), plus hygiene checks (ASCII, dashes, path leaks). \\
 \texttt{tests/test\_all.py} & \texttt{pytest -v -W error tests/test\_all.py} & $8$ tests covering replay, AST audit, Theorem~1, Theorem~2, perfection, nilpotency, \texttt{hp\_check.py}, TeX parity, and LF \texttt{SHA256SUMS}. \\
-\texttt{lean/} & \texttt{lake build \&\& lake env lean AuditAxioms.lean \&\& lake env leanchecker -{}-fresh CartanChar2} & Pure-\texttt{Init} Lean 4.36.0 (\texttt{-DwarningAsError=true}, zero Mathlib, zero \texttt{sorry}, zero \texttt{Classical.choice}, zero \texttt{native\_decide}, zero \texttt{Lean.ofReduceBool}). Checks $35$ theorems listed in Table~\ref{tab:lean}. \\
+\texttt{lean/} & \texttt{lake build \&\& lake env lean AuditAxioms.lean \&\& lake env leanchecker -{}-fresh CartanChar2} & Pure-\texttt{Init} Lean 4.36.0 (\texttt{-DwarningAsError=true}, zero Mathlib, zero \texttt{sorry}, zero \texttt{Classical.choice}, zero \texttt{native\_decide}, zero \texttt{Lean.ofReduceBool}). Reports checks on the $35$ abstract lemmas listed in Table~\ref{tab:lean}. \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 \subsection{Lean 4.36.0 Theorem Inventory}
 
-The Lean formalization covers the core arithmetic, canonical-subspace,
-codimension-separation, and nilpotency-filtration theorems in full
-generality over all natural-number parameters and arbitrary rings/Lie
-algebras of characteristic $2$. It does not formalize the full concrete
-Lie-algebra construction of $H(4, m)$, $S(3, m)$, or $K(n, m)$ or the
-explicit map $\Phi$ of Proposition~\ref{prop:thm1-iso}; those are proved
-analytically in Sections~3 and~4 and checked computationally in
-\texttt{verify/verify\_zero\_float.py}. Every Lean theorem uses only
+The Lean formalization covers the abstract arithmetic, canonical-subspace,
+dimension-separation arithmetic, and filtration-nilpotency lemmas listed
+below, over all natural-number parameters and arbitrary char-$2$ rings
+and Lie algebras. It does \emph{not} formalize the concrete Lie-algebra
+constructions of $H(4, m)$, $S(3, m)$, or $K(n, m)$, the concrete
+$V(L)$ and $K_1(L)$ dimension evaluations, the explicit isomorphism
+$\Phi$ of Proposition~\ref{prop:thm1-iso}, or the concrete contact
+radical $N(K')$; those are proved analytically in Sections~3 and~4 and
+checked on the tabulated finite tuples by
+\texttt{verify/verify\_zero\_float.py}. In the author-run
+\texttt{AuditAxioms.lean} output, every listed declaration uses only
 axioms contained in $\{\texttt{propext}, \texttt{Quot.sound}\}$:
-$12$ use no axioms, $3$ use only \texttt{[propext]}, and $20$ use
+$12$ report no axioms, $3$ report \texttt{[propext]}, and $20$ report
 \texttt{[propext, Quot.sound]}.
 
 \begin{table}[htb]
 \centering
-\caption{All $35$ Pure-\texttt{Init} Lean 4.36.0 theorems in \texttt{lean/CartanChar2/},
-audited by \texttt{AuditAxioms.lean} and re-checked by \texttt{leanchecker -{}-fresh CartanChar2}.}
+\caption{All $35$ Pure-\texttt{Init} Lean 4.36.0 lemmas in \texttt{lean/CartanChar2/},
+reported as audited by \texttt{AuditAxioms.lean} and re-checked by
+\texttt{leanchecker -{}-fresh CartanChar2} in the companion repository.}
 \label{tab:lean}
 \scriptsize
 \setlength{\tabcolsep}{2.5pt}
@@ -1286,7 +1377,7 @@ Theorem name & Module & Scope & Axioms \\
 \texttt{lucas\_odd\_even} & \texttt{Lucas} & $\binom{2n+1}{2k}\equiv\binom{n}{k}\pmod 2$ & \texttt{[propext, Quot.sound]} \\
 \texttt{lucas\_odd\_odd} & \texttt{Lucas} & $\binom{2n+1}{2k+1}\equiv\binom{n}{k}\pmod 2$ & \texttt{[propext, Quot.sound]} \\
 \texttt{lucas\_overflow\_mod2} & \texttt{Lucas} & $a,b<2^m\le a+b \Rightarrow \binom{a+b}{a}\equiv 0\pmod 2$ & \texttt{[propext, Quot.sound]} \\
-\texttt{contact\_yn\_overflow\_coeff\_zero} & \texttt{Lucas} & $Y_n^{(a)} Y_n^{(b)}$ overflow coeff vanishes mod $2$ & \texttt{[propext, Quot.sound]} \\
+\texttt{contact\_yn\_overflow\_coeff\_zero} & \texttt{Lucas} & $Y_n^{(a)} Y_n^{(b)}$ overflow coeff.\ vanishes mod $2$ & \texttt{[propext, Quot.sound]} \\
 \texttt{contact\_telescope\_bound} & \texttt{Lucas} & $\min(k,r)-1 = \min(k-1,r-1)$ & \texttt{[propext, Quot.sound]} \\
 \texttt{contact\_telescope\_cases} & \texttt{Lucas} & Telescoping case split for $\tilde{D}_{j'}(Y_n^{(k)})=0$ & \texttt{[propext]} \\
 \texttt{two\_mul\_ne\_pow2\_sub1} & \texttt{Lucas} & $2a\neq 2^m-1$ for $m\ge 1$ & \texttt{[propext, Quot.sound]} \\
@@ -1303,14 +1394,14 @@ Theorem name & Module & Scope & Axioms \\
 \texttt{inV\_preserved\_by\_iso} & \texttt{CanonicalSubspace} & $V(L)$ invariant under Lie isomorphisms & none \\
 \texttt{inK1\_preserved\_by\_iso} & \texttt{CanonicalSubspace} & $K_1(L)$ invariant under Lie isomorphisms & none \\
 \texttt{thm1\_dim\_H4\_eq\_S3} & \texttt{CanonicalSubspace} & $2^{|m'|+1}-2=2(2^{|m'|}-1)$ & \texttt{[propext, Quot.sound]} \\
-\texttt{thm1\_codim\_sep\_m2\_eq\_1} & \texttt{CanonicalSubspace} & $2^{|m'|+1}-13\neq 2^{|m'|+1}-11$ ($m_1,m_3\ge 2, m_2=1$) & \texttt{[propext, Quot.sound]} \\
-\texttt{thm1\_codim\_sep\_m2\_ge\_2} & \texttt{CanonicalSubspace} & $2^{|m'|+1}-14\neq 2^{|m'|+1}-13$ ($m_1,m_2,m_3\ge 2$) & \texttt{[propext, Quot.sound]} \\
+\texttt{thm1\_codim\_sep\_m2\_eq\_1} & \texttt{CanonicalSubspace} & Arith.\ ineq.\ $2^{|m'|+1}-13\neq 2^{|m'|+1}-11$ & \texttt{[propext, Quot.sound]} \\
+\texttt{thm1\_codim\_sep\_m2\_ge\_2} & \texttt{CanonicalSubspace} & Arith.\ ineq.\ $2^{|m'|+1}-14\neq 2^{|m'|+1}-13$ & \texttt{[propext, Quot.sound]} \\
 \texttt{thm2\_dim\_K} & \texttt{CanonicalSubspace} & $2^{m_n}(2^s-2)=2^{s+m_n}-2^{m_n+1}$ & \texttt{[propext, Quot.sound]} \\
 \texttt{thm2\_DK\_non\_injective} & \texttt{CanonicalSubspace} & $2^{s+m_n}-2^{m_n}<2^{s+m_n}$ & \texttt{[propext, Quot.sound]} \\
 \texttt{witt\_dim\_gt\_typo} & \texttt{CanonicalSubspace} & $2^{m_2-1}<2^{m_2}-1$ for $m_2\ge 2$ & \texttt{[propext, Quot.sound]} \\
 \texttt{iterated\_br\_vanishes} & \texttt{Nilpotency} & Abstract filtration nilpotency bound & none \\
-\texttt{contact\_ideal\_filtration\_step} & \texttt{Nilpotency} & $[I,I_s]\subseteq I_{s+1}$ index step & \texttt{[propext]} \\
-\texttt{contact\_ideal\_filtration\_vanish} & \texttt{Nilpotency} & $I_{2^{m_n}+1}=0$ index vanishing & \texttt{[propext]} \\
+\texttt{contact\_ideal\_filtration\_step} & \texttt{Nilpotency} & Filtration index step ($0+s, 1+(s-1), 1+s$) & \texttt{[propext]} \\
+\texttt{contact\_ideal\_filtration\_vanish} & \texttt{Nilpotency} & Filtration index vanishing at $2^{m_n}+1$ & \texttt{[propext]} \\
 \texttt{central\_extension\_step} & \texttt{Nilpotency} & Central extension nilpotency step & none \\
 % END_TABLE_LEAN
 \bottomrule
