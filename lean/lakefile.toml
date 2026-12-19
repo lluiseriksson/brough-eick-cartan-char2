@@ -1,0 +1,13 @@
+name = "CartanChar2"
+version = "0.1.0"
+defaultTargets = ["CartanChar2", "AuditAxioms"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "CartanChar2"
+
+[[lean_exe]]
+name = "AuditAxioms"
+root = "AuditAxioms"

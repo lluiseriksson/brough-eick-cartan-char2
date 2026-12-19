@@ -1,0 +1,1357 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=1.5em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\ad}{\mathrm{ad}}
+\newcommand{\divop}{\mathrm{div}}
+\newcommand{\im}{\mathrm{im}}
+\newcommand{\codim}{\mathrm{codim}}
+
+\title{Complete Resolution of the Brough-Eick Conjectures\\
+on Graded Lie Algebras of Cartan Type in Characteristic 2}
+\author{Lluis Eriksson\\
+\small Independent Researcher, \texttt{editor@airr.science}}
+\date{December 19, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We resolve unconditionally both conjectures of Tara Brough and Bettina Eick
+(\emph{Graded Lie algebras of Cartan type in characteristic $2$},
+arXiv:1510.02289, 2015) over every field $\F$ of characteristic $2$
+(finite or infinite, perfect or imperfect), for all positive integer
+parameter tuples $m_i \ge 1$.
+
+First, we give a complete classification for Conjecture 1: for all
+integers $m_1, m_2, m_3 \ge 1$ and every field $\F$ of characteristic $2$,
+\[
+  H\bigl(4, (m_1, m_2, m_3, 1)\bigr) \cong S\bigl(3, (m_1, m_2, m_3)\bigr)
+  \quad\Longleftrightarrow\quad
+  \min(m_1, m_3) = 1.
+\]
+In particular, Conjecture 1 is false whenever $m_1, m_3 \ge 2$. The minimal
+counterexample is $H(4, (2, 1, 2, 1)) \not\cong S(3, (2, 1, 2))$ of dimension
+$62$. The obstruction is detected by the canonical characteristic-$2$
+subspace $V(L) = \{x \in L : \ad(x)^2 \in \ad(L)\}$ and its derived
+subspace $K_1(L) = \{x \in V(L) : [x, L] \subseteq V(L)\}$, whose
+codimensions satisfy $(\codim_H K_1(H), \codim_S K_1(S)) = (11, 9)$ when
+$m_1, m_3 \ge 2$ and $m_2 = 1$, and $(12, 11)$ when $m_1, m_2, m_3 \ge 2$.
+When $\min(m_1, m_3) = 1$, we construct an explicit closed-form Lie algebra
+isomorphism $\Phi : H(4, (m_1, m_2, 1, 1)) \xrightarrow{\sim} S(3, (m_1, m_2, 1))$.
+
+Second, we prove Conjecture 2 completely for every odd $n = 2r + 1 \ge 3$,
+all integers $m_1, \dots, m_n \ge 1$, and every field $\F$ of characteristic
+$2$. Introducing $\omega = \sum_{j=1}^r X_j X_{j+r}$ and
+$Y_n^{(k)} = \sum_{s=0}^{\min(k,r)} \omega^{(s)} X_n^{(k-s)}$, we prove
+via the Chu-Vandermonde identity and Lucas's theorem modulo $2$ that
+$X^{(a')} \otimes T^{(k)} \mapsto X^{(a')} Y_n^{(k)}$ defines a
+commutative algebra isomorphism
+$A(2r, m') \otimes_{\F} A(1, (m_n)) \xrightarrow{\sim} A(n, m)$
+intertwining the contact derivations with the Hamiltonian derivations, where
+$m' = (m_1, \dots, m_{n-1})$. This yields
+$K(n, m) = [\im(D_K), \im(D_K)] \cong H(n-1, m') \otimes_{\F} A(1, (m_n))$
+of dimension $2^{m_n}(2^{|m'|} - 2)$. For every triple
+$(n, m_1, m_2) \neq (3, 1, 1)$, the quotient $K'/N(K')$ is simple and
+isomorphic to $H/N(H)$, with $N(K')$ coinciding with both the nilradical
+and the solvable radical, under all three standard interpretations of
+$K(n, m)$; in the excluded case $(n, m_1, m_2) = (3, 1, 1)$, both $K' = 0$
+and $H/N(H) = 0$ are trivial. We also correct two minor errata in
+Brough and Eick (2015): $\dim \ker(D_K) = 2^{m_n} \ge 2$ in characteristic
+$2$, and $\dim W(1, (l))' = 2^l - 1$ (rather than $2^{l-1}$ as printed in
+their Figure 1).
+
+Supporting exact integer/bitmask verification over $\F_2$, independent
+cross-checks using factorial binomial coefficients, the non-prime field
+$\F_4$, and $50$-digit arithmetic, together with a Pure-\texttt{Init}
+Lean 4.36.0 formalization of $35$ core algebraic and combinatorial lemmas
+(using only axioms contained in $\{\texttt{propext}, \texttt{Quot.sound}\}$),
+are documented in Appendix~A.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+The classification of finite-dimensional simple Lie algebras over
+algebraically closed fields of characteristic $p \ge 5$ was completed by
+Premet and Strade \cite{PSt06,Str04}: every simple Lie algebra is of
+classical, Cartan, or (for $p = 5$) Melikian type. In characteristic
+$p = 2$, the structure of modular Lie algebras changes dramatically, and
+the graded Lie algebras of Cartan type $W(n, m)$, $S(n, m)$, $H(n, m)$, and
+$K(n, m)$ need not be simple.
+
+In 2015, Tara Brough and Bettina Eick \cite{BE15} analyzed the simple
+constituents of the graded Lie algebras of Cartan types $W$, $S$, and $H$
+in characteristic $2$, establishing the list of simple constituents (see
+\cite[Figure~1 and Theorems~1, 2, 3]{BE15}) and proposing two explicit
+conjectures based on GAP computations:
+
+\begin{itemize}
+\item \textbf{Conjecture 1 (\cite[Section~1]{BE15}).}
+  $H(4, (m_1, m_2, m_3, 1)) \cong S(3, (m_1, m_2, m_3))$ in characteristic $2$.
+\item \textbf{Conjecture 2 (\cite[Section~6]{BE15}).}
+  Let $\operatorname{char}(\F) = 2$ and $K = K(n, m)$ for $n \in \N$ odd
+  and $m \in \N^n$. Then $K'/N(K')$ is simple and is isomorphic to
+  $H/N(H)$, where $H = H(n-1, (m_1, \dots, m_{n-1}))$.
+\end{itemize}
+
+Computational work by Zargeh \cite{Zar17} subsequently examined contact Lie
+algebras over $\F_2$ in GAP and restated the simplicity and quotient
+conjecture linking type $K$ to types $W$ and $H$. To the author's
+knowledge, neither conjecture of \cite{BE15} has previously been resolved
+in general.
+
+In this paper we settle both conjectures unconditionally across all
+parameters and every field $\F$ of characteristic $2$.
+
+\begin{theorem}[Complete Classification of Conjecture 1]
+\label{thm:conj1}
+Let $\F$ be any field of characteristic $2$ (finite or infinite, perfect
+or imperfect), and let $m_1, m_2, m_3 \ge 1$ be integers. Then
+\[
+  H\bigl(4, (m_1, m_2, m_3, 1)\bigr) \cong S\bigl(3, (m_1, m_2, m_3)\bigr)
+  \quad\Longleftrightarrow\quad
+  \min(m_1, m_3) = 1.
+\]
+More precisely:
+\begin{enumerate}
+\item[\textup{(a)}] If $\min(m_1, m_3) = 1$, then swapping the symplectic
+  coordinates $(X_1, X_3)$ if necessary so that $m_3 = 1$, there is an
+  explicit closed-form Lie algebra isomorphism
+  $\Phi : H(4, (m_1, m_2, 1, 1)) \xrightarrow{\sim} S(3, (m_1, m_2, 1))$
+  over $\F$ (Proposition~\ref{prop:thm1-iso}).
+\item[\textup{(b)}] If $\min(m_1, m_3) \ge 2$, then
+  $H(4, (m_1, m_2, m_3, 1)) \not\cong S(3, (m_1, m_2, m_3))$ over $\F$.
+  For the canonical characteristic-$2$ subspace
+  $K_1(L) = \{x \in V(L) : [x, L] \subseteq V(L)\}$ where
+  $V(L) = \{x \in L : \ad(x)^2 \in \ad(L)\}$, writing
+  $D = 2^{m_1 + m_2 + m_3 + 1} - 2$, one has:
+  \begin{itemize}
+  \item if $m_2 = 1$: $\dim K_1(H) = D - 11 \neq D - 9 = \dim K_1(S)$
+    (minimal counterexample: $(m_1, m_2, m_3) = (2, 1, 2)$, $D = 62$,
+    $51 \neq 53$);
+  \item if $m_2 \ge 2$: $\dim K_1(H) = D - 12 \neq D - 11 = \dim K_1(S)$
+    (smallest such example: $(m_1, m_2, m_3) = (2, 2, 2)$, $D = 126$,
+    $114 \neq 115$).
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Complete Resolution of Conjecture 2 and Exact Structure of $K(n, m)$]
+\label{thm:conj2}
+Let $\F$ be any field of characteristic $2$ (finite or infinite, perfect
+or imperfect), let $n = 2r + 1 \ge 3$ be odd, and let
+$m = (m_1, \dots, m_n) \in \Z_{\ge 1}^n$. Set $m' = (m_1, \dots, m_{n-1})$,
+$|m'| = m_1 + \dots + m_{n-1}$, and $H = H(n-1, m')$. Let $B = A(1, (m_n))$
+be the $2^{m_n}$-dimensional divided power algebra in one indeterminate $T$.
+Then:
+\begin{enumerate}
+\item[\textup{(a)}] With $\omega = \sum_{j=1}^r X_j X_{j+r}$ and
+  $Y_n^{(k)} = \sum_{s=0}^{\min(k,r)} \omega^{(s)} X_n^{(k-s)}$
+  ($0 \le k \le 2^{m_n} - 1$), the $\F$-linear map
+  $\Psi : A(2r, m') \otimes_{\F} B \to A(n, m)$ defined by
+  $\Psi(X^{(a')} \otimes T^{(k)}) = X^{(a')} Y_n^{(k)}$ is an isomorphism
+  of commutative $\F$-algebras intertwining the contact operator $D_K$ with
+  the Poisson bracket $\{\cdot, \cdot\}_{2r}$ on $A(2r, m')$ tensored with
+  multiplication in $B$:
+  \[
+    \bigl[D_K(\Psi(f \otimes u)),\, D_K(\Psi(g \otimes v))\bigr]
+    = D_K\bigl(\Psi(\{f, g\}_{2r} \otimes uv)\bigr).
+  \]
+\item[\textup{(b)}] The kernel of $D_K : A(n, m) \to W(n, m)$ is
+  $\Psi(\F 1 \otimes B)$ of dimension $2^{m_n} \ge 2$ (so $D_K$ is not
+  injective in characteristic $2$), and
+  $\dim(\im(D_K)) = 2^{|m|} - 2^{m_n}$. Moreover, the derived subalgebra
+  $K(n, m) = [\im(D_K), \im(D_K)]$ satisfies
+  \[
+    K(n, m) \cong H(n-1, m') \otimes_{\F} B
+  \]
+  as a Lie algebra over $\F$, with $\dim K(n, m) = 2^{m_n}(2^{|m'|} - 2)$.
+\item[\textup{(c)}] Assume $(n, m_1, m_2) \neq (3, 1, 1)$. Then $H$ is
+  perfect ($H' = H$), and under all three standard interpretations of
+  $K$ (namely $K = [\im(D_K), \im(D_K)]$, $K = \im(D_K)$, or
+  $K = (A(n, m), \langle \cdot, \cdot \rangle)'$), the unique maximal
+  solvable ideal (solvable radical) and the unique maximal nilpotent ideal
+  (nilradical) of $K'$ coincide as $N(K')$. The quotient $K'/N(K')$ is
+  simple and isomorphic over $\F$ to $H/N(H)$: specifically,
+  $K'/N(K') \cong H(n-1, m')$ unless $n = 3$ and $\min(m_1, m_2) = 1$, in
+  which case $K'/N(K') \cong W(1, (\max(m_1, m_2)))'$ of dimension
+  $2^{\max(m_1, m_2)} - 1$.
+\item[\textup{(d)}] In the excluded case $n = 3$ and $(m_1, m_2) = (1, 1)$
+  (for any $m_3 \ge 1$), $H(2, (1, 1))$ is $2$-dimensional abelian, so
+  $K(3, (1, 1, m_3)) \cong H(2, (1, 1)) \otimes_{\F} B$ is abelian of
+  dimension $2^{m_3 + 1}$. Under all three interpretations, $K' = 0$ and
+  $H/N(H) = 0$ (the zero Lie algebra, which is trivial rather than simple).
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Minor errata noted in Brough and Eick \cite{BE15}]
+\label{rem:errata}
+Two minor slips in \cite{BE15} affect statements in characteristic $2$:
+\begin{enumerate}
+\item In \cite[Section~6]{BE15}, the text states that $D_K$ is injective
+  and that $K(n, m)$ has dimension $\dim(A(n, m))$. This holds for odd
+  characteristic (since $f_n = 2f - \sum \sigma(j) X^{\epsilon_j} f_{j'}$
+  recovers $f$ via $2 \neq 0$), but fails in characteristic $2$, where
+  $2 = 0$ produces the $2^{m_n}$-dimensional kernel
+  $\Psi(\F 1 \otimes A(1, (m_n)))$ (Lemma~\ref{lem:ker-dk}).
+\item In \cite[Figure~1]{BE15}, the dimension of $W(1, (l))'$ is printed
+  as $2^{l-1}$, whereas \cite[Theorem~1]{BE15} and its proof establish
+  $\dim W(1, (l))' = \dim W(1, (l)) - 1 = 2^l - 1$. For $l \ge 2$ one has
+  $2^{l-1} < 2^l - 1$.
+\end{enumerate}
+Neither slip alters the validity of Conjecture~2 outside the trivial case
+$(n, m_1, m_2) = (3, 1, 1)$.
+\end{remark}
+
+\subsection{Conventions and Scope}
+
+Throughout this article, $\F$ denotes an arbitrary field of characteristic
+$2$ (finite or infinite, perfect or imperfect). Every parameter tuple
+$m = (m_1, \dots, m_n)$ lies in $\Z_{\ge 1}^n$ (in particular, all
+$m_i \ge 1$). For any tuple $m \in \Z_{\ge 1}^n$, we set
+$|m| = m_1 + \dots + m_n$ and $\tau = (\tau_1, \dots, \tau_n)$ with
+$\tau_i = 2^{m_i} - 1$. We write $0 \le a \le \tau$ to mean
+$0 \le a_i \le \tau_i$ for all $1 \le i \le n$, and $0 < a < \tau$ to mean
+$0 \le a \le \tau$ with $a \neq (0, \dots, 0)$ and $a \neq \tau$. The
+standard basis vectors of $\Z^n$ are denoted $e_1, \dots, e_n$. The zero
+Lie algebra is not simple by standard convention. All Lie algebra
+isomorphisms are over $\F$. The derived subalgebra of a Lie algebra $L$ is
+denoted $L' = [L, L]$, and the lower central series is defined by
+$L^1 = L$ and $L^{s+1} = [L, L^s]$. Throughout, $N(L)$ denotes the unique
+maximal solvable ideal (solvable radical) of $L$; in every non-exceptional
+case of Theorem~\ref{thm:conj2}, $N(L)$ coincides with the unique maximal
+nilpotent ideal (nilradical).
+
+\section{Preliminaries in Characteristic 2}
+
+We follow the definitions of \cite{BE15,SFa88} specialized to
+$\operatorname{char}(\F) = 2$ (so all signs $\sigma(j) = \pm 1$ equal $1$
+and $x + x = 0$ for every element $x$).
+
+\subsection{Divided Power and Witt Algebras}
+
+For $n \ge 1$ and $m = (m_1, \dots, m_n) \in \Z_{\ge 1}^n$, the divided
+power algebra $A(n, m)$ over $\F$ has basis $\{X^a : 0 \le a \le \tau\}$
+of dimension $2^{|m|}$, with commutative associative multiplication
+\[
+  X^a X^b =
+  \begin{cases}
+    \binom{a+b}{a} X^{a+b} & \text{if } a + b \le \tau, \\
+    0 & \text{otherwise},
+  \end{cases}
+\]
+where $\binom{c}{a} = \prod_{i=1}^n \binom{c_i}{a_i} \pmod 2 \in \F_2 \subseteq \F$.
+We write $X_i^{(k)}$ for $X^{k e_i}$ and $X_i$ for $X_i^{(1)}$. Note that
+$X_i^{(k)}$ is defined for $0 \le k \le \tau_i = 2^{m_i} - 1$.
+
+\begin{lemma}[Lucas mod-2 consequences]
+\label{lem:lucas}
+For all integers $a, b, c \ge 0$ and $m \ge 1$:
+\begin{enumerate}
+\item[\textup{(a)}] $\binom{c}{a} \equiv 1 \pmod 2$ if and only if every
+  $1$-bit in the binary expansion of $a$ is a $1$-bit in the binary
+  expansion of $c$ (equivalently, $a \mathbin{\&} (c - a) = 0$ when
+  $a \le c$).
+\item[\textup{(b)}] For every $a \ge 1$, $\binom{2a}{a} \equiv 0 \pmod 2$.
+  Consequently, for every nonzero multi-index $a \in \Z_{\ge 0}^n$,
+  $(X^a)^2 = 0$ in $A(n, m)$.
+\item[\textup{(c)}] If $0 \le a < 2^m$, $0 \le b < 2^m$, and
+  $a + b \ge 2^m$, then $\binom{a+b}{a} \equiv 0 \pmod 2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(a) is Lucas's theorem modulo $2$. Part~(b) follows from
+$\binom{2a}{a} = \binom{2a-1}{a-1} + \binom{2a-1}{a} = 2\binom{2a-1}{a-1} \equiv 0 \pmod 2$;
+for $a \neq 0$, some $a_i \ge 1$, so $\binom{2a}{a}$ contains the even
+factor $\binom{2a_i}{a_i}$. For part~(c), we induct on $m$ using the
+doubling identities $\binom{2u}{2v} \equiv \binom{u}{v}$,
+$\binom{2u}{2v+1} \equiv 0$, $\binom{2u+1}{2v} \equiv \binom{u}{v}$, and
+$\binom{2u+1}{2v+1} \equiv \binom{u}{v} \pmod 2$: if $a$ and $b$ are both
+odd then $a + b$ is even and $\binom{a+b}{a} \equiv 0 \pmod 2$; in the
+other three parity cases, writing $q_a = \lfloor a/2 \rfloor$ and
+$q_b = \lfloor b/2 \rfloor$, one has $q_a, q_b < 2^{m-1} \le q_a + q_b$,
+and the induction hypothesis gives $\binom{q_a+q_b}{q_a} \equiv 0 \pmod 2$.
+(Parts~(b) and~(c) are also formalized in Pure-\texttt{Init} Lean 4.36.0;
+see Appendix~A.)
+\end{proof}
+
+For $1 \le j \le n$, the special partial derivation $D_j$ on $A(n, m)$ is
+given by $D_j(X^a) = X^{a - e_j}$ if $a_j \ge 1$, and $D_j(X^a) = 0$ if
+$a_j = 0$. The $D_j$ are pairwise commuting $\F$-linear derivations of
+$A(n, m)$, and $\bigcap_{j=1}^n \ker D_j = \F 1$.
+
+The Witt algebra $W(n, m)$ consists of all derivations
+$\sum_{j=1}^n f_j D_j$ ($f_j \in A(n, m)$) with Lie bracket
+\[
+  [f D_i, g D_j] = f D_i(g) D_j + g D_j(f) D_i
+\]
+and dimension $n 2^{|m|}$. Its action on $A(n, m)$ is faithful, and it
+carries the standard $\Z$-grading $\deg(X^a D_i) = |a| - 1$, where
+$|a| = a_1 + \dots + a_n$, so $W(n, m) = \bigoplus_{d \ge -1} W_d$.
+
+\subsection{Special and Hamiltonian Algebras and Their Squaring Laws}
+
+For $n \ge 3$, define $\divop(\sum_{j=1}^n f_j D_j) = \sum_{j=1}^n D_j(f_j)$
+and $D_{ij}(f) = D_j(f) D_i + D_i(f) D_j$ ($1 \le i < j \le n$). The
+special algebra $S(n, m) = [\ker\divop, \ker\divop]$ is spanned by
+$\{D_{ij}(X^a) : 1 \le i < j \le n, 0 \le a \le \tau\}$, has dimension
+$(n-1)(2^{|m|} - 1)$, and inherits the $\Z$-grading
+$S(n, m) = \bigoplus_{d \ge -1} S_d$ from $W(n, m)$.
+
+For $n = 2r \ge 2$, define the involution $j \mapsto j'$ on
+$\{1, \dots, 2r\}$ by $j' = j + r$ if $1 \le j \le r$ and $j' = j - r$ if
+$r < j \le 2r$. Set
+\[
+  D_H : A(n, m) \to W(n, m), \qquad
+  D_H(f) = \sum_{j=1}^n D_j(f) D_{j'}.
+\]
+The Poisson bracket on $A(n, m)$ is $\{f, g\} = D_H(f)(g) = \sum_{j=1}^n D_j(f) D_{j'}(g)$,
+and $[D_H(f), D_H(g)] = D_H(\{f, g\})$. The kernel of $D_H$ is $\F 1$.
+
+\begin{lemma}[Absence of the top monomial in Poisson brackets]
+\label{lem:no-tau}
+Let $\F$ be any field of characteristic $2$, $n = 2r \ge 2$, and
+$m \in \Z_{\ge 1}^n$. For all $f, g \in A(n, m)$, the coefficient of
+$X^\tau$ in $\{f, g\}$ is $0$.
+\end{lemma}
+
+\begin{proof}
+By bilinearity, take $f = X^a$ and $g = X^b$ with $0 \le a, b \le \tau$.
+A term $D_j(X^a) D_{j'}(X^b)$ can produce $X^\tau$ only when
+$a + b = \tau + e_j + e_{j'}$. Since $a_i, b_i \le \tau_i = 2^{m_i} - 1$,
+this forces $a_j + b_j = 2^{m_j} \ge 2$ and $a_{j'} + b_{j'} = 2^{m_{j'}} \ge 2$,
+hence $a_j, b_j, a_{j'}, b_{j'} \ge 1$. Moreover, $\binom{\tau_i}{u} \equiv 1 \pmod 2$
+for every $0 \le u \le \tau_i$ by Lemma~\ref{lem:lucas}(a) because every
+bit of $\tau_i = 2^{m_i} - 1$ is $1$. Thus the terms for $j$ and $j'$ both
+equal $X^\tau$ and cancel in characteristic $2$.
+\end{proof}
+
+By Lemma~\ref{lem:no-tau}, the Hamiltonian algebra
+$H(n, m) = [\im(D_H), \im(D_H)]$ has basis $\{h_a := D_H(X^a) : 0 < a < \tau\}$
+and dimension $2^{|m|} - 2$. It inherits the $\Z$-grading
+$H(n, m) = \bigoplus_{d \ge -1} H_d$ with $\deg(h_a) = |a| - 2$. In
+characteristic $2$, $H(n, m)$ is simple for every even $n \ge 4$
+(\cite[Theorem~3(a)]{BE15}), so $\ad : H(n, m) \to \mathrm{Der}(H(n, m))$
+is faithful (and in fact $H(n, m) \subseteq W(n, m)$ acts faithfully via
+$\ad(h_f)(h_g) = h_{\{f, g\}}$ by Lemma~\ref{lem:no-tau}).
+
+\begin{lemma}[Characteristic-$2$ squaring laws for $D_H$ and $D_{ij}$]
+\label{lem:squaring}
+Let $\F$ be any field of characteristic $2$ and $m \in \Z_{\ge 1}^n$.
+\begin{enumerate}
+\item[\textup{(a)}] For even $n = 2r \ge 4$ and every multi-index $a$ with
+  $|a| \ge 2$ and $a < \tau$, set
+  $G_H(a) = \sum_{j=1}^r D_j(X^a) D_{j'}(X^a) \in A(n, m)$. Then $G_H(a)$
+  has zero coefficients on $1$ and $X^\tau$, and
+  $D_H(X^a)^2 = D_H(G_H(a)) \in H(n, m)$ as derivations of $A(n, m)$.
+  Consequently, $\ad(h_a)^2 = \ad(h_{G_H(a)}) \in \ad(H(n, m))$.
+\item[\textup{(b)}] For $n \ge 3$, $1 \le i < j \le n$, and every
+  multi-index $a$ with $|a| \ge 2$ and $a \le \tau$, set
+  $G_{ij}(a) = D_i(X^a) D_j(X^a) \in A(n, m)$. Then
+  $D_{ij}(X^a)^2 = D_{ij}(G_{ij}(a)) \in S(n, m)$ as derivations of
+  $A(n, m)$. Consequently, $\ad(D_{ij}(X^a))^2 \in \ad(S(n, m))$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+In characteristic $2$, the square of any derivation $D = \sum_k u_k D_k$
+of $A(n, m)$ is a derivation equal to
+$\sum_k D(u_k) D_k + \sum_k u_k^2 D_k^2$. For any multi-index $a$ with
+$|a| \ge 2$, every nonzero $D_j(X^a) = X^{a - e_j}$ has $|a - e_j| \ge 1$,
+so $D_j(X^a)^2 = 0$ by Lemma~\ref{lem:lucas}(b). Thus the $D_k^2$ terms
+vanish identically.
+
+For (a), $u_k = D_{k'}(X^a)$, so
+$D_H(X^a)^2 = \sum_{k=1}^n D_H(X^a)(D_{k'}(X^a)) D_k$.
+On the other hand, by the Leibniz rule and commutativity of the $D_j$ in
+characteristic $2$,
+\begin{align*}
+  D_{k'}(G_H(a))
+  &= \sum_{j=1}^r \bigl(D_{k'} D_j(X^a)\, D_{j'}(X^a)
+    + D_j(X^a)\, D_{k'} D_{j'}(X^a)\bigr) \\
+  &= \sum_{j=1}^n D_{j'}(X^a) D_j(D_{k'}(X^a))
+  = D_H(X^a)(D_{k'}(X^a)).
+\end{align*}
+Hence $D_H(X^a)^2 = D_H(G_H(a))$. Any nonzero monomial appearing in
+$D_j(X^a) D_{j'}(X^a)$ has exponent $2a - e_j - e_{j'}$: its $j$-th entry
+$2a_j - 1$ is odd (hence nonzero), and since $n \ge 4$ there exists an
+index $i \notin \{j, j'\}$, whose entry $2a_i$ is even whereas
+$\tau_i = 2^{m_i} - 1$ is odd, so $2a - e_j - e_{j'} \neq \tau$. (These
+two parity exclusions are formalized as \texttt{two\_mul\_sub1\_ne\_zero},
+\texttt{tau\_odd}, and \texttt{two\_mul\_ne\_pow2\_sub1} in Lean.) Thus
+$G_H(a)$ lies in $\operatorname{span}\{X^u : 0 < u < \tau\}$, so
+$D_H(G_H(a)) \in H(n, m)$. Finally, by Lemma~\ref{lem:no-tau},
+$\ad(h_a)^2(h_g) = D_H(D_H(X^a)^2(g)) = D_H(D_H(G_H(a))(g)) = \ad(h_{G_H(a)})(h_g)$.
+
+For (b), $D_{ij}(X^a) = D_j(X^a) D_i + D_i(X^a) D_j$ is simply the
+Hamiltonian derivation in the two coordinates $(i, j)$ with all other
+coordinates treated as constants, so the same Leibniz calculation gives
+$D_{ij}(X^a)^2 = D_{ij}(D_i(X^a) D_j(X^a)) \in S(n, m)$. Since $S(n, m)$
+acts faithfully on $A(n, m)$, $\ad(D_{ij}(X^a))^2 = \ad(D_{ij}(G_{ij}(a)))$.
+\end{proof}
+
+\section{Complete Resolution of Conjecture 1}
+
+In this section we prove Theorem~\ref{thm:conj1}. Throughout, $\F$ is any
+field of characteristic $2$ (finite or infinite, perfect or imperfect),
+and $m_1, m_2, m_3 \ge 1$ are integers.
+
+\subsection{Canonical Characteristic-2 Subspaces}
+
+\begin{lemma}[Isomorphism invariance of $V(L)$ and $K_1(L)$]
+\label{lem:V-K1}
+Let $L$ be any Lie algebra over a field $\F$ of characteristic $2$
+(finite or infinite, perfect or imperfect). Define
+\[
+  V(L) := \bigl\{x \in L : \exists w \in L,\; \ad(x)^2 = \ad(w)\bigr\},
+  \qquad
+  K_1(L) := \bigl\{x \in V(L) : [x, L] \subseteq V(L)\bigr\}.
+\]
+Then $V(L)$ and $K_1(L)$ are $\F$-linear subspaces of $L$, and every Lie
+algebra isomorphism $\varphi : L_1 \xrightarrow{\sim} L_2$ over $\F$
+satisfies $\varphi(V(L_1)) = V(L_2)$ and $\varphi(K_1(L_1)) = K_1(L_2)$.
+\end{lemma}
+
+\begin{proof}
+Clearly $0 \in V(L)$ (with $w = 0$). For $x, y \in V(L)$ with
+$\ad(x)^2 = \ad(w_x)$ and $\ad(y)^2 = \ad(w_y)$, the Jacobi identity in
+characteristic $2$ yields, for every $z \in L$,
+\[
+  \ad(x+y)^2(z) = \ad(x)^2(z) + \ad(y)^2(z) + [\ad(x), \ad(y)](z)
+  = \ad(w_x + w_y + [x, y])(z),
+\]
+so $x + y \in V(L)$. For $\lambda \in \F$ and $x \in V(L)$ with
+$\ad(x)^2 = \ad(w)$, one has $\ad(\lambda x)^2 = \lambda^2 \ad(x)^2 = \ad(\lambda^2 w)$,
+so $\lambda x \in V(L)$ without requiring $\F$ to be perfect. Thus $V(L)$
+is an $\F$-linear subspace. Bilinearity of the bracket immediately makes
+$K_1(L)$ an $\F$-linear subspace. Finally, for any Lie isomorphism
+$\varphi : L_1 \xrightarrow{\sim} L_2$, we have
+$\ad(\varphi(x))^2 = \varphi \circ \ad(x)^2 \circ \varphi^{-1}$, which
+lies in $\ad(L_2)$ if and only if $\ad(x)^2 \in \ad(L_1)$. Hence
+$\varphi(V(L_1)) = V(L_2)$ and consequently $\varphi(K_1(L_1)) = K_1(L_2)$.
+(All assertions of Lemma~\ref{lem:V-K1} are formalized with zero axioms
+in \texttt{CartanChar2.CanonicalSubspace}; see Appendix~A.)
+\end{proof}
+
+\subsection{Disproof of Conjecture 1 for \texorpdfstring{$\min(m_1, m_3) \ge 2$}{min(m1, m3) >= 2}}
+
+\begin{proposition}[Exact computation of $V$ and $K_1$ when $\min(m_1, m_3) \ge 2$]
+\label{prop:disproof}
+Let $\F$ be any field of characteristic $2$ (finite or infinite, perfect
+or imperfect), and let $m_1, m_2, m_3 \ge 1$ be integers with
+$m_1 \ge 2$ and $m_3 \ge 2$. Write $H = H(4, (m_1, m_2, m_3, 1))$,
+$S = S(3, (m_1, m_2, m_3))$, and $D = 2^{m_1+m_2+m_3+1} - 2$.
+\begin{enumerate}
+\item[\textup{(a)}] If $m_2 = 1$, then
+  $\codim_H V(H) = \codim_S V(S) = 2$, while
+  \[
+    \dim K_1(H) = D - 11 \neq D - 9 = \dim K_1(S).
+  \]
+\item[\textup{(b)}] If $m_2 \ge 2$, then
+  $\codim_H V(H) = \codim_S V(S) = 3$, while
+  \[
+    \dim K_1(H) = D - 12 \neq D - 11 = \dim K_1(S).
+  \]
+\end{enumerate}
+In particular, $H(4, (m_1, m_2, m_3, 1)) \not\cong S(3, (m_1, m_2, m_3))$
+over $\F$ whenever $m_1 \ge 2$ and $m_3 \ge 2$.
+\end{proposition}
+
+\begin{proof}
+Recall the standard $\Z$-gradings $H = \bigoplus_{d \ge -1} H_d$ with
+$H_{-1} = \operatorname{span}\{h_{X_1}, h_{X_2}, h_{X_3}, h_{X_4}\}$ and
+$S = \bigoplus_{d \ge -1} S_d$ with
+$S_{-1} = \operatorname{span}\{D_1, D_2, D_3\}$.
+
+\medskip
+\noindent\emph{Step 1: Determining $V(H)$.}
+Every basis element $h_a$ with $|a| \ge 2$ lies in $V(H)$ by
+Lemma~\ref{lem:squaring}(a). Moreover, since $m_4 = 1$, every element
+$f \in A(4, (m_1, m_2, m_3, 1))$ has degree at most $1$ in $X_4$, so
+$D_4^2(f) = 0$; hence $\ad(h_{X_2})^2 = 0$, giving $h_{X_2} \in V(H)$.
+Similarly, if $m_2 = 1$, then $D_2^2 = 0$ and $h_{X_4} \in V(H)$.
+
+Let $J_H = \{i \in \{1, 2, 3\} : m_i \ge 2\}$, so $J_H = \{1, 3\}$ when
+$m_2 = 1$ and $J_H = \{1, 2, 3\}$ when $m_2 \ge 2$. We claim that no
+nonzero $\F$-linear combination
+$x = \sum_{i \in J_H} \lambda_i h_{X_{i'}}$ ($\lambda_i \in \F$) lies in
+$V(H)$. Since $m_i \ge 2$, we have $\tau_i = 2^{m_i} - 1 \ge 3$, so the
+element $h_{X_i^{(3)}}$ belongs to $H_1$. Because every $\ad(w)$ with
+$w \in H$ maps $H_1$ into $\bigoplus_{d \ge 0} H_d$, the $H_{-1}$-component
+of $\ad(w)(h_{X_i^{(3)}})$ is $0$ for all $w \in H$. On the other hand,
+by Lemma~\ref{lem:V-K1} and the fact that $D_i(X_j^{(3)}) = 0$ for $j \neq i$,
+the $H_{-1}$-component of $\ad(x)^2(h_{X_i^{(3)}})$ is
+\[
+  \lambda_i^2\, \ad(h_{X_{i'}})^2\bigl(h_{X_i^{(3)}}\bigr)
+  = \lambda_i^2\, h_{D_i^2(X_i^{(3)})}
+  = \lambda_i^2\, h_{X_i}.
+\]
+Since $\F$ is a field, $\ad(x)^2 \in \ad(H)$ forces $\lambda_i^2 = 0$,
+hence $\lambda_i = 0$ for all $i \in J_H$. Therefore
+\[
+  V(H) = \bigl(V(H) \cap H_{-1}\bigr) \oplus \bigoplus_{d \ge 0} H_d,
+\]
+where $V(H) \cap H_{-1} = \operatorname{span}\{h_{X_2}, h_{X_4}\}$ if
+$m_2 = 1$ (so $\codim_H V(H) = 2$), and
+$V(H) \cap H_{-1} = \F h_{X_2}$ if $m_2 \ge 2$ (so $\codim_H V(H) = 3$).
+
+\medskip
+\noindent\emph{Step 2: Determining $K_1(H)$.}
+Because $V(H)$ contains $\bigoplus_{d \ge 0} H_d$ and brackets with $H_d$
+shift degrees by at least $-1$, we have
+$\bigoplus_{d \ge 1} H_d \subseteq K_1(H)$, and an element
+$x = x_{-1} + x_0 + x_{\ge 1} \in V(H)$ lies in $K_1(H)$ if and only if:
+\begin{enumerate}
+\item[(i)] $[x_{-1}, H_0] \subseteq V(H) \cap H_{-1}$, and
+\item[(ii)] $[x_0, H_{-1}] \subseteq V(H) \cap H_{-1}$.
+\end{enumerate}
+(Indeed, for $y \in H_{-1}$, $[x_{-1}, y] \in [H_{-1}, H_{-1}] = 0$ since
+$H_{-2} = 0$, and $[x_{\ge 1}, y] \in \bigoplus_{d \ge 0} H_d \subseteq V(H)$.)
+
+In both cases, $x_{-1} \in V(H) \cap H_{-1}$ satisfies (i) only if
+$x_{-1} = 0$: we have $[h_{X_2}, h_{X_3 X_4}] = h_{X_3} \notin V(H)$
+(since $m_1 \ge 2$), and when $m_2 = 1$ we also have
+$[h_{X_4}, h_{X_1 X_2}] = h_{X_1} \notin V(H)$ (since $m_3 \ge 2$). Thus
+$K_1(H) \cap H_{-1} = 0$, contributing codimension $\dim H_{-1} = 4$.
+
+Next, compute $K_1(H) \cap H_0$. Note that $H_0$ is spanned by all
+monomials $h_{X^a}$ with $|a| = 2$ and $a \le \tau$:
+\begin{itemize}
+\item If $m_2 = 1$ (and $m_4 = 1$, $m_1, m_3 \ge 2$): the degree-$2$
+  monomials are $X_1^{(2)}, X_3^{(2)}$ and the $\binom{4}{2} = 6$
+  squarefree pairs, so $\dim H_0 = 8$. Condition~(ii) requires
+  $D_j(f) \in \operatorname{span}\{X_2, X_4\}$ for all $j \in \{1, 2, 3, 4\}$,
+  which holds if and only if $f \in \F X_2 X_4$ (since $X_2^{(2)}, X_4^{(2)}$
+  do not exist). Hence $\dim(K_1(H) \cap H_0) = 1$, and
+  \[
+    \codim_H K_1(H) = 4 + (8 - 1) = 11.
+  \]
+\item If $m_2 \ge 2$ (and $m_4 = 1$, $m_1, m_3 \ge 2$): the degree-$2$
+  monomials are $X_1^{(2)}, X_2^{(2)}, X_3^{(2)}$ and the $6$ squarefree
+  pairs, so $\dim H_0 = 9$. Condition~(ii) requires
+  $D_j(f) \in \F X_2$ for all $j \in \{1, 2, 3, 4\}$, which holds if and
+  only if $f \in \F X_2^{(2)}$ (check: $D_2(X_2^{(2)}) = X_2$, and
+  $D_1, D_3, D_4$ vanish on $X_2^{(2)}$, whereas $X_2 X_4$ has
+  $D_2(X_2 X_4) = X_4 \notin V(H)$). Hence $\dim(K_1(H) \cap H_0) = 1$, and
+  \[
+    \codim_H K_1(H) = 4 + (9 - 1) = 12.
+  \]
+\end{itemize}
+
+\medskip
+\noindent\emph{Step 3: Determining $V(S)$ and $K_1(S)$.}
+Every generator $D_{ij}(X^a)$ with $|a| \ge 2$ lies in $V(S)$ by
+Lemma~\ref{lem:squaring}(b), so $\bigoplus_{d \ge 0} S_d \subseteq V(S)$.
+(Note that $S_0$ is spanned by $D_{ij}(X^a)$ with $|a| = 2$, and every
+$S_d$ with $d \ge 1$ is spanned by $D_{ij}(X^a)$ with $|a| = d + 2 \ge 3$.)
+If $m_2 = 1$, then $D_2^2 = 0$, so $D_2 \in V(S)$.
+
+For $i \in J_H = \{r \in \{1, 2, 3\} : m_r \ge 2\}$, pick
+$\{i, j, k\} = \{1, 2, 3\}$. Since $m_i \ge 2$, we have
+$2 \le 2^{m_i} - 1$, so $X_i^{(2)} D_k = D_{jk}(X_i^{(2)} X_j) \in S_1$.
+Every $\ad(w)$ ($w \in S$) maps $S_1$ into $\bigoplus_{d \ge 0} S_d$, while
+for any $x = \sum_{r \in J_H} \mu_r D_r$ ($\mu_r \in \F$), the
+$S_{-1}$-component of $\ad(x)^2(X_i^{(2)} D_k)$ is
+$\mu_i^2 D_i^2(X_i^{(2)}) D_k = \mu_i^2 D_k$. Hence $\ad(x)^2 \in \ad(S)$
+forces $\mu_i = 0$ for all $i \in J_H$. Thus
+\[
+  V(S) = \bigl(V(S) \cap S_{-1}\bigr) \oplus \bigoplus_{d \ge 0} S_d,
+\]
+where $V(S) \cap S_{-1} = \F D_2$ if $m_2 = 1$ ($\codim_S V(S) = 2$), and
+$V(S) \cap S_{-1} = 0$ if $m_2 \ge 2$ ($\codim_S V(S) = 3$).
+
+For $K_1(S)$, recall that $S_0$ is the $8$-dimensional space of
+trace-zero linear derivations
+$\{\sum_{i,j=1}^3 a_{ij} X_i D_j : a_{11} + a_{22} + a_{33} = 0\}$.
+As in Step~2, $\bigoplus_{d \ge 1} S_d \subseteq K_1(S)$, and an element
+$x = x_{-1} + x_0 + x_{\ge 1} \in V(S)$ lies in $K_1(S)$ iff
+$[x_{-1}, S_0] \subseteq V(S) \cap S_{-1}$ and
+$[x_0, S_{-1}] \subseteq V(S) \cap S_{-1}$.
+\begin{itemize}
+\item If $m_2 = 1$: $D_2 \notin K_1(S)$ because $[D_2, X_2 D_1] = D_1 \notin V(S)$,
+  so $K_1(S) \cap S_{-1} = 0$ (codimension $3$ in $S_{-1}$). For
+  $x_0 = \sum a_{ij} X_i D_j \in S_0$, the condition
+  $[x_0, D_i] = \sum_{j=1}^3 a_{ij} D_j \in \F D_2$ for all $i$ gives
+  $a_{i1} = a_{i3} = 0$ for all $i$, and trace zero then forces
+  $a_{22} = 0$. Hence $K_1(S) \cap S_0 = \operatorname{span}\{X_1 D_2, X_3 D_2\}$
+  has dimension $2$ (codimension $8 - 2 = 6$ in $S_0$). Therefore
+  \[
+    \codim_S K_1(S) = 3 + 6 = 9.
+  \]
+\item If $m_2 \ge 2$: $V(S) \cap S_{-1} = 0$, so $K_1(S) \cap S_{-1} = 0$
+  (codimension $3$) and $[x_0, D_i] = 0$ for all $i$ forces $x_0 = 0$
+  (codimension $8$). Therefore
+  \[
+    \codim_S K_1(S) = 3 + 8 = 11.
+  \]
+\end{itemize}
+Since $\dim H = \dim S = 2^{m_1+m_2+m_3+1} - 2 = D$ and $\dim K_1(L)$ is an
+isomorphism invariant by Lemma~\ref{lem:V-K1}, $H \not\cong S$ in both
+cases.
+\end{proof}
+
+\subsection{Explicit Isomorphism for \texorpdfstring{$\min(m_1, m_3) = 1$}{min(m1, m3) = 1}}
+
+We now prove the sufficiency direction of Theorem~\ref{thm:conj1}.
+Let $m_1, m_2 \ge 1$ be integers and write $R = A(2, (m_1, m_2))$ with
+top exponent $\tau' = (\tau_1, \tau_2) = (2^{m_1}-1, 2^{m_2}-1)$ and
+$|R| = 2^{m_1+m_2}$. Define the subspaces
+\[
+  \begin{aligned}
+  R_a &= \operatorname{span}\{X^u : 0 \le u \le \tau',\, u \neq \tau'\}, &
+  R_b &= R_c = R, \\
+  R_d &= \operatorname{span}\{X^u : 0 \le u \le \tau',\, u \neq (0, 0)\}, & &
+  \end{aligned}
+\]
+so $\dim(R_a \oplus R_b \oplus R_c \oplus R_d) = 4|R| - 2 = 2^{m_1+m_2+2} - 2$.
+
+\begin{proposition}[Self-contained parametrization of $S(3, (m_1, m_2, 1))$]
+\label{prop:S3-param}
+Let $\F$ be any field of characteristic $2$ and $m_1, m_2 \ge 1$. The
+$\F$-linear map
+$\iota : R_a \oplus R_b \oplus R_c \oplus R_d \to W(3, (m_1, m_2, 1))$
+defined by
+\[
+  \iota(a, b, c, d)
+  = \bigl(b + D_2(d) X_3\bigr) D_1
+  + \bigl(c + D_1(d) X_3\bigr) D_2
+  + \bigl(a + (D_1(b) + D_2(c)) X_3\bigr) D_3
+\]
+is injective and has image equal to $S(3, (m_1, m_2, 1))$.
+\end{proposition}
+
+\begin{proof}
+\emph{Injectivity:} If $\iota(a, b, c, d) = 0$, taking the $X_3^0$-parts
+gives $b = c = a = 0$, and taking the $X_3^1$-parts of $D_1$ and $D_2$
+gives $D_2(d) = D_1(d) = 0$. Since $\ker D_1 \cap \ker D_2 = \F 1$ in $R$
+and $d \in R_d$ has zero constant term, $d = 0$.
+
+\emph{Image equals $S(3, (m_1, m_2, 1))$:} First, $\im(\iota) \subseteq S(3, (m_1, m_2, 1))$:
+\begin{itemize}
+\item For $u = (u_1, u_2) \neq \tau'$, either $u_1 < \tau_1$ and
+  $X^u D_3 = D_{13}(X^{u + e_1})$, or $u_2 < \tau_2$ and
+  $X^u D_3 = D_{23}(X^{u + e_2})$.
+\item For all $b, c \in R$ and $d \in R_d$,
+  $\iota(0, b, 0, 0) = D_{13}(b X_3)$,
+  $\iota(0, 0, c, 0) = D_{23}(c X_3)$, and
+  $\iota(0, 0, 0, d) = D_{12}(d X_3)$.
+\end{itemize}
+Thus $\im(\iota) \subseteq S(3, (m_1, m_2, 1))$, and since
+$\dim \im(\iota) = 4|R| - 2 = 2(2^{m_1+m_2+1} - 1) = \dim S(3, (m_1, m_2, 1))$,
+equality holds.
+
+For completeness, we also verify directly that
+$[\ker\divop, \ker\divop] = \im(\iota)$ without invoking the dimension
+formula: writing a general element of $W(3, (m_1, m_2, 1))$ as
+$(b + u X_3) D_1 + (c + v X_3) D_2 + (a + w X_3) D_3$, vanishing of the
+divergence gives $w = D_1(b) + D_2(c)$ and $D_1(u) + D_2(v) = 0$.
+Comparing coefficients of $X^{(p,q)}$ yields $u_{p+1,q} = v_{p,q+1}$ for
+$p < \tau_1, q < \tau_2$, $u_{p+1,\tau_2} = 0$ for $p < \tau_1$, and
+$v_{\tau_1,q+1} = 0$ for $q < \tau_2$. Defining $d \in R_d$ by
+$d_{p,q} = u_{p,q-1}$ (for $q \ge 1$) and $d_{p,q} = v_{p-1,q}$ (for
+$p \ge 1$) gives $(u, v) = (D_2(d), D_1(d)) + \alpha(X_2^{(\tau_2)}, 0) + \beta(0, X_1^{(\tau_1)})$,
+\begin{align*}
+  \ker\divop = \im(\iota) \oplus \operatorname{span}\{
+    &X^{\tau'} D_3,\, X_2^{(\tau_2)} X_3 D_1,\, X_1^{(\tau_1)} X_3 D_2\}.
+\end{align*}
+For any $D = \sum f_i D_i, E = \sum g_j D_j \in \ker\divop$, the $k$-th
+component of $[D, E]$ in characteristic $2$ equals
+$\sum_{i \neq k} D_i(f_i g_k + g_i f_k)$, whose $X_2^{(\tau_2)} X_3$-coefficient
+(for $k=1$), $X_1^{(\tau_1)} X_3$-coefficient (for $k=2$), and
+$X^{\tau'}$-coefficient (for $k=3$) all vanish because $\im(D_i)$ contains
+no monomial of exponent $\tau_i$ in $X_i$. Hence
+$[\ker\divop, \ker\divop] \subseteq \im(\iota)$, and the reverse inclusion
+follows from the fact that every basis element of $\im(\iota)$ is a
+bracket of elements of $\ker\divop$: for $u \neq \tau'$,
+$X^u D_3 = [D_1, X^{u+e_1} D_3]$ or $[D_2, X^{u+e_2} D_3]$; for $b = X^u$,
+$D_{13}(X^u X_3) = [D_i, D_{13}(X^{u+e_i} X_3)]$ if $u_i < \tau_i$, and
+$D_{13}(X^{\tau'} X_3) = [X_2 D_2 + X_3 D_3, D_{13}(X^{\tau'} X_3)]$ (since
+$\tau_2$ is odd); symmetrically for $D_{23}(c X_3)$; and for $d = X^u \in R_d$,
+$D_{12}(X^u X_3) = [D_i, D_{12}(X^{u+e_i} X_3)]$ if $u_i < \tau_i$, and
+$D_{12}(X^{\tau'} X_3) = [X_1 D_1 + X_3 D_3, D_{12}(X^{\tau'} X_3)]$ (since
+$\tau_1$ is odd).
+\end{proof}
+
+\begin{proposition}[Explicit isomorphism for $m_3 = 1$]
+\label{prop:thm1-iso}
+Let $\F$ be any field of characteristic $2$ and $m_1, m_2 \ge 1$. Write
+every element of $H(4, (m_1, m_2, 1, 1))$ uniquely as
+$h_{d + b X_3 + c X_4 + a X_3 X_4}$ with $(a, b, c, d) \in R_a \oplus R_b \oplus R_c \oplus R_d$.
+Then the $\F$-linear bijection
+\[
+  \Phi : H(4, (m_1, m_2, 1, 1)) \xrightarrow{\;\sim\;} S(3, (m_1, m_2, 1)),
+  \qquad
+  \Phi\bigl(h_{d + b X_3 + c X_4 + a X_3 X_4}\bigr) = \iota(a, b, c, d),
+\]
+is a Lie algebra isomorphism over $\F$.
+\end{proposition}
+
+\begin{proof}
+Since $\{h_{d + b X_3 + c X_4 + a X_3 X_4} : 0 < u < \tau\}$ is precisely
+the basis of $H(4, (m_1, m_2, 1, 1))$ (because $u_3 = u_4 = 0$ excludes
+$u = 0$, giving $d \in R_d$, and $u_3 = u_4 = 1$ excludes $u = \tau$,
+giving $a \in R_a$), Proposition~\ref{prop:S3-param} shows that $\Phi$ is
+an $\F$-linear bijection. Write $\Psi_0(a, b, c, d) = h_{d + b X_3 + c X_4 + a X_3 X_4}$.
+Because $\F$ has characteristic $2$ and $X_3^2 = X_4^2 = 0$, we check
+$[\iota(x), \iota(y)] = \iota(\Psi_0^{-1}([\Psi_0(x), \Psi_0(y)]))$ on all
+$10$ unordered pairs of summands from $\{R_a, R_b, R_c, R_d\}$:
+\begin{enumerate}
+\item $(R_a, R_a)$: $[a D_3, a' D_3] = 0$ and $\{a X_3 X_4, a' X_3 X_4\} = 0$.
+\item $(R_d, R_d)$: $[D_{12}(d X_3), D_{12}(d' X_3)] = 0$ (since $X_3^2 = 0$)
+  and $\{d, d'\} = 0$.
+\item $(R_a, R_d)$: in $W(3, (m_1, m_2, 1))$,
+  \begin{align*}
+    [a D_3,\, D_2(d) X_3 D_1 + D_1(d) X_3 D_2]
+    &= a D_2(d) D_1 + a D_1(d) D_2 \\
+    &\quad + \bigl(D_2(d) D_1(a) + D_1(d) D_2(a)\bigr) X_3 D_3
+    = \iota\bigl(0, a D_2(d), a D_1(d), 0\bigr),
+  \end{align*}
+  since $D_1(a D_2 d) + D_2(a D_1 d) = D_1(a) D_2(d) + D_2(a) D_1(d)$ in
+  characteristic $2$; in $H$, $\{a X_3 X_4, d\} = a D_2(d) X_3 + a D_1(d) X_4$.
+\item $(R_b, R_b)$: in $W$,
+\begin{align*}
+  &\bigl[b D_1 + D_1(b) X_3 D_3,\, b' D_1 + D_1(b') X_3 D_3\bigr] \\
+  &\quad = \bigl(b D_1(b') + b' D_1(b)\bigr) D_1
+    + \bigl(b D_1^2(b') + b' D_1^2(b)\bigr) X_3 D_3
+    = \iota\bigl(0,\, b D_1(b') + b' D_1(b),\, 0,\, 0\bigr)
+\end{align*}
+(since $D_1(b D_1(b') + b' D_1(b)) = b D_1^2(b') + b' D_1^2(b)$ in
+characteristic $2$); in $H$,
+$\{b X_3, b' X_3\} = (b D_1(b') + b' D_1(b)) X_3$.
+\item $(R_c, R_c)$: symmetrically to $(R_b, R_b)$, both sides equal
+  $\iota(0, 0, c D_2(c') + c' D_2(c), 0)$.
+\item $(R_b, R_c)$: in $W$, the two $D_1(b) D_2(c) X_3 D_3$ terms cancel,
+  leaving
+  \begin{align*}
+    &c D_2(b) D_1 + b D_1(c) D_2
+      + \bigl(b D_1 D_2(c) + c D_1 D_2(b)\bigr) X_3 D_3 \\
+    &\quad = \iota\bigl(0,\, c D_2(b),\, b D_1(c),\, 0\bigr)
+  \end{align*}
+  (as $D_1(c D_2 b) + D_2(b D_1 c) = c D_1 D_2(b) + b D_1 D_2(c)$);
+  in $H$, $\{b X_3, c X_4\} = c D_2(b) X_3 + b D_1(c) X_4$.
+\item $(R_b, R_a)$: in $W$,
+  $[b D_1 + D_1(b) X_3 D_3, a D_3] = (b D_1(a) + a D_1(b)) D_3 = D_1(ab) D_3
+  = \iota(D_1(ab), 0, 0, 0)$ (note that $D_1(ab) \in R_a$ since $\im(D_1)$
+  misses $X^{\tau'}$); in $H$, $\{b X_3, a X_3 X_4\} = D_1(ab) X_3 X_4$.
+\item $(R_c, R_a)$: symmetrically to $(R_b, R_a)$, both sides equal
+  $\iota(D_2(ac), 0, 0, 0)$.
+\item $(R_b, R_d)$: in $W$,
+\[
+  [b D_1 + D_1(b) X_3 D_3,\, D_{12}(d X_3)]
+  = \iota\bigl(0, 0, 0, \overline{b D_1(d)}\bigr),
+\]
+since the $D_3$-component vanishes ($X_3^2 = 0$), the $D_1$-component is
+$(b D_1 D_2(d) + D_1(d) D_2(b) + D_2(d) D_1(b) + D_1(b) D_2(d)) X_3
+= D_2(b D_1(d)) X_3$, and the $D_2$-component is
+$(b D_1^2(d) + D_1(b) D_1(d)) X_3 = D_1(b D_1(d)) X_3$.
+Here $\overline{f} \in R_d$ denotes $f$ modulo $\F 1$. In $H$,
+$\{b X_3, d\} = b D_1(d) \equiv \overline{b D_1(d)} \pmod{\F 1}$.
+\item $(R_c, R_d)$: symmetrically to $(R_b, R_d)$, both sides equal
+  $\iota(0, 0, 0, \overline{c D_2(d)})$.
+\end{enumerate}
+By bilinearity and symmetry of the bracket in characteristic $2$, $\Phi$
+is a Lie algebra isomorphism over $\F$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:conj1}]
+If $\min(m_1, m_3) \ge 2$, Proposition~\ref{prop:disproof} gives
+$H(4, (m_1, m_2, m_3, 1)) \not\cong S(3, (m_1, m_2, m_3))$. If
+$\min(m_1, m_3) = 1$, exchanging the symplectic coordinates $X_1$ and $X_3$
+induces an isomorphism
+\[
+  H\bigl(4, (m_1, m_2, m_3, 1)\bigr) \cong H\bigl(4, (m_3, m_2, m_1, 1)\bigr)
+\]
+in characteristic $2$, while permuting coordinates yields
+$S(3, (m_1, m_2, m_3)) \cong S(3, (m_3, m_2, m_1))$. Thus we may assume
+$m_3 = 1$, and Proposition~\ref{prop:thm1-iso} provides the explicit
+isomorphism $\Phi$.
+\end{proof}
+
+\begin{corollary}[General $m \in \Z_{\ge 1}^4$ with $1 \in m$]
+Let $\F$ be any field of characteristic $2$ and $m = (m_1, m_2, m_3, m_4) \in \Z_{\ge 1}^4$.
+If $m$ has at least two entries equal to $1$ in distinct symplectic pairs
+$\{1, 3\}$ and $\{2, 4\}$ (i.e., $\min(m_1, m_3) = \min(m_2, m_4) = 1$),
+then $H(4, m) \cong S(3, m')$, where $m'$ is obtained from $m$ by deleting
+one entry equal to $1$. Conversely, if one symplectic pair has both
+entries $\ge 2$ and the other contains $1$, then $H(4, m)$ is not
+isomorphic to $S(3, m')$ for the tuple $m'$ obtained by deleting that $1$.
+\end{corollary}
+
+Table~\ref{tab:thm1} reports the exact $\F_2$ invariants $V$ and $K_1$
+for all $13$ parameter triples with $m_1 + m_2 + m_3 \le 6$ (plus
+$(3, 2, 1)$), and Table~\ref{tab:iso} reports exhaustive bracket-pair
+verification of $\Phi$ from Proposition~\ref{prop:thm1-iso}.
+
+\begin{table}[htb]
+\centering
+\caption{Exact invariants $V(L)$ and $K_1(L)$ for $H = H(4, (m_1, m_2, m_3, 1))$
+and $S = S(3, (m_1, m_2, m_3))$ over $\F_2$ (source: \texttt{verify/certificate.json}).}
+\label{tab:thm1}
+\small
+\begin{tabular}{rrrrrrrrl}
+\toprule
+$(m_1,m_2,m_3)$ & $\dim$ & $\dim V(H)$ & $\dim V(S)$ & $\dim K_1(H)$ & $\dim K_1(S)$ & $\codim_H K_1$ & $\codim_S K_1$ & Status \\
+\midrule
+% BEGIN_TABLE_THM1
+(1,1,1) & 14 & 14 & 14 & 14 & 14 & 0 & 0 & Iso \\
+(2,1,1) & 30 & 29 & 29 & 24 & 24 & 6 & 6 & Iso \\
+(1,2,1) & 30 & 29 & 29 & 24 & 24 & 6 & 6 & Iso \\
+(1,1,2) & 30 & 29 & 29 & 24 & 24 & 6 & 6 & Iso \\
+(2,2,1) & 62 & 60 & 60 & 53 & 53 & 9 & 9 & Iso \\
+(1,2,2) & 62 & 60 & 60 & 53 & 53 & 9 & 9 & Iso \\
+(3,1,1) & 62 & 61 & 61 & 56 & 56 & 6 & 6 & Iso \\
+(1,1,3) & 62 & 61 & 61 & 56 & 56 & 6 & 6 & Iso \\
+(2,1,2) & 62 & 60 & 60 & 51 & 53 & 11 & 9 & Non-iso \\
+(3,2,1) & 126 & 124 & 124 & 117 & 117 & 9 & 9 & Iso \\
+(3,1,2) & 126 & 124 & 124 & 115 & 117 & 11 & 9 & Non-iso \\
+(2,1,3) & 126 & 124 & 124 & 115 & 117 & 11 & 9 & Non-iso \\
+(2,2,2) & 126 & 123 & 123 & 114 & 115 & 12 & 11 & Non-iso \\
+% END_TABLE_THM1
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htb]
+\centering
+\caption{Exhaustive bracket-pair verification of the explicit isomorphism
+$\Phi : H(4, (m_1, m_2, 1, 1)) \xrightarrow{\sim} S(3, (m_1, m_2, 1))$
+over $\F_2$ (source: \texttt{verify/certificate.json}).}
+\label{tab:iso}
+\small
+\begin{tabular}{rrrr}
+\toprule
+$(m_1,m_2,1)$ & $\dim$ & Pairs checked & Mismatches \\
+\midrule
+% BEGIN_TABLE_ISO
+(1,1,1) & 14 & 91 & 0 \\
+(2,1,1) & 30 & 435 & 0 \\
+(1,2,1) & 30 & 435 & 0 \\
+(2,2,1) & 62 & 1891 & 0 \\
+(3,1,1) & 62 & 1891 & 0 \\
+(1,3,1) & 62 & 1891 & 0 \\
+(3,2,1) & 126 & 7875 & 0 \\
+% END_TABLE_ISO
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Complete Resolution of Conjecture 2}
+
+Throughout this section, $\F$ is any field of characteristic $2$ (finite or
+infinite, perfect or imperfect), $n = 2r + 1 \ge 3$ is odd, and
+$m = (m_1, \dots, m_n) \in \Z_{\ge 1}^n$. Set $m' = (m_1, \dots, m_{2r})$,
+$B = A(1, (m_n))$ with indeterminate $T$ (basis $\{T^{(k)} : 0 \le k \le 2^{m_n} - 1\}$),
+and let $j \mapsto j'$ be the involution on $\{1, \dots, 2r\}$ defined by
+$j' = j + r$ for $1 \le j \le r$ and $j' = j - r$ for $r < j \le 2r$.
+
+\subsection{Differential-Algebra Splitting of \texorpdfstring{$A(2r+1, m)$}{A(2r+1, m)}}
+
+Recall from \cite[Section~6]{BE15} that in characteristic $2$ the contact
+operator $D_K : A(n, m) \to W(n, m)$ sends $f \in A(n, m)$ to
+$\sum_{j=1}^n f_j D_j$, where
+\[
+  f_j = X_j D_n(f) + D_{j'}(f) \quad (1 \le j \le 2r),
+  \qquad
+  f_n = \sum_{j=1}^{2r} X_j f_{j'}
+\]
+(since $2f = 0$ and $\sigma(j) = 1$ in characteristic $2$).
+
+\begin{lemma}[Commuting contact derivations and bracket formula]
+\label{lem:contact-derivs}
+For $1 \le j \le 2r$, define the derivation
+$\tilde{D}_j := D_j + X_{j'} D_n \in W(n, m)$. Then:
+\begin{enumerate}
+\item[\textup{(a)}] $[\tilde{D}_i, \tilde{D}_j] = 0$ for all
+  $1 \le i, j \le 2r$.
+\item[\textup{(b)}] For every $f \in A(n, m)$,
+  $D_K(f) = \sum_{j=1}^{2r} \tilde{D}_{j'}(f)\, \tilde{D}_j$.
+\item[\textup{(c)}] For all $f, g \in A(n, m)$,
+  $[D_K(f), D_K(g)] = D_K(\langle f, g \rangle)$, where
+  $\langle f, g \rangle = \sum_{j=1}^{2r} \tilde{D}_{j'}(f)\, \tilde{D}_j(g)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), $[\tilde{D}_i, \tilde{D}_j] = (\delta_{i, j'} + \delta_{j, i'}) D_n$;
+if $i \neq j'$ both terms are $0$, and if $i = j'$ then $1 + 1 = 0$.
+For (b), $f_j = \tilde{D}_{j'}(f)$ for $1 \le j \le 2r$, and
+\[
+  \sum_{j=1}^{2r} \tilde{D}_{j'}(f)\, \tilde{D}_j
+  = \sum_{j=1}^{2r} \tilde{D}_{j'}(f) D_j
+  + \Bigl(\sum_{j=1}^{2r} X_{j'} \tilde{D}_{j'}(f)\Bigr) D_n
+  = \sum_{j=1}^{2r} f_j D_j + \Bigl(\sum_{j=1}^{2r} X_j f_{j'}\Bigr) D_n
+  = D_K(f).
+\]
+For (c), using (a) and (b),
+\[
+  [D_K(f), D_K(g)]
+  = \sum_{k=1}^{2r} \bigl(D_K(f)(\tilde{D}_{k'}(g)) + D_K(g)(\tilde{D}_{k'}(f))\bigr) \tilde{D}_k.
+\]
+Since $\tilde{D}_{k'}$ is a derivation commuting with every $\tilde{D}_j$
+and $\tilde{D}_{j'}$, the Leibniz rule gives
+\[
+  \tilde{D}_{k'}(\langle f, g \rangle)
+  = \sum_{j=1}^{2r} \bigl(\tilde{D}_{j'}(\tilde{D}_{k'}(f))\, \tilde{D}_j(g)
+  + \tilde{D}_{j'}(f)\, \tilde{D}_j(\tilde{D}_{k'}(g))\bigr)
+  = D_K(g)(\tilde{D}_{k'}(f)) + D_K(f)(\tilde{D}_{k'}(g)),
+\]
+so $[D_K(f), D_K(g)] = D_K(\langle f, g \rangle)$.
+\end{proof}
+
+Now define in $A(2r, m')$ the elements
+\[
+  \omega = \sum_{j=1}^r X_j X_{j+r},
+  \qquad
+  \omega^{(s)} = \sum_{\substack{S \subseteq \{1,\dots,r\} \\ |S| = s}}
+  \prod_{j \in S} X_j X_{j+r} \quad (0 \le s \le r),
+\]
+with $\omega^{(0)} = 1$ and $\omega^{(s)} = 0$ for $s > r$. Note that
+every $X_j$ appears in each term of $\omega^{(s)}$ with exponent at most
+$1 \le 2^{m_j} - 1$, so $\omega^{(s)} \in A(2r, m')$ for all $m' \in \Z_{\ge 1}^{2r}$.
+Define in $A(n, m)$ the elements
+\[
+  Y_n^{(k)} := \sum_{s=0}^{\min(k, r)} \omega^{(s)} X_n^{(k-s)}
+  \qquad (0 \le k \le 2^{m_n} - 1).
+\]
+
+\begin{lemma}[Algebra isomorphism $\Psi$]
+\label{lem:psi-alg}
+For all $s, t \ge 0$, $\omega^{(s)} \omega^{(t)} = \binom{s+t}{s} \omega^{(s+t)}$
+in $A(2r, m')$. Consequently, the $\F$-linear map
+\[
+  \Psi : A(2r, m') \otimes_{\F} B \longrightarrow A(n, m),
+  \qquad
+  \Psi\bigl(X^{(a')} \otimes T^{(k)}\bigr) = X^{(a')} Y_n^{(k)},
+\]
+is an isomorphism of commutative $\F$-algebras.
+\end{lemma}
+
+\begin{proof}
+In the product $\omega^{(s)} \omega^{(t)}$, any pair of subsets
+$S, T \subseteq \{1, \dots, r\}$ with $S \cap T \neq \emptyset$ contributes
+a factor $X_j^2 = 0$ (Lemma~\ref{lem:lucas}(b)) and vanishes. Pairs of
+disjoint subsets $(S, T)$ with $S \sqcup T = U$ ($|U| = s + t \le r$)
+have pairwise distinct indeterminates, so each product
+$\prod_{j \in U} X_j X_{j+r}$ appears with coefficient $1$ exactly
+$\binom{s+t}{s}$ times. Hence $\omega^{(s)} \omega^{(t)} = \binom{s+t}{s} \omega^{(s+t)}$
+(including $0$ when $s + t > r$).
+
+To see that $\Psi$ is a bijection, order the basis of $A(n, m)$ by the
+$X_n$-degree $a_n$: the leading term of $X^{(a')} Y_n^{(k)}$ is
+$X^{(a')} X_n^{(k)}$ with coefficient $1$, and all remaining terms have
+strictly smaller $X_n$-degree $k - s < k$. Thus the matrix of $\Psi$ is
+unitriangular, hence invertible over $\F$.
+
+Since $\Psi(f \otimes 1) = f$ for all $f \in A(2r, m')$ and $A(n, m)$ is
+commutative, multiplicativity of $\Psi$ reduces to checking
+\[
+  Y_n^{(a)} Y_n^{(b)} =
+  \begin{cases}
+    \binom{a+b}{a} Y_n^{(a+b)} & \text{if } a + b \le 2^{m_n} - 1, \\
+    0 & \text{if } a + b \ge 2^{m_n},
+  \end{cases}
+\]
+for all $0 \le a, b \le 2^{m_n} - 1$. Expanding and grouping by
+$u = s + t$ gives
+\[
+  Y_n^{(a)} Y_n^{(b)}
+  = \sum_{\substack{0 \le u \le \min(a+b, r) \\ a+b-u \le 2^{m_n} - 1}}
+    \left(\sum_{\substack{s+t=u \\ 0 \le s \le a,\, 0 \le t \le b}}
+      \binom{u}{s} \binom{a+b-u}{a-s}\right) \omega^{(u)} X_n^{(a+b-u)}.
+\]
+The restrictions $s \le a$ and $t = u - s \le b$ are equivalent to
+$0 \le a - s \le a + b - u$, which are enforced automatically by the
+vanishing of $\binom{a+b-u}{a-s}$ outside that range. By the
+Chu-Vandermonde identity (formalized in Lean as \texttt{vandermonde\_nat}),
+the inner sum equals $\binom{a+b}{a} \pmod 2$. If $a + b \le 2^{m_n} - 1$,
+this reproduces $\binom{a+b}{a} Y_n^{(a+b)}$. If $a + b \ge 2^{m_n}$,
+then since $a, b < 2^{m_n}$, Lemma~\ref{lem:lucas}(c) implies
+$\binom{a+b}{a} \equiv 0 \pmod 2$, so every term vanishes.
+\end{proof}
+
+\begin{lemma}[Annihilation by $\tilde{D}_{j'}$ and exact kernel of $D_K$]
+\label{lem:ker-dk}
+For all $1 \le j \le 2r$ and all $0 \le k \le 2^{m_n} - 1$,
+$\tilde{D}_{j'}(Y_n^{(k)}) = 0$. Consequently:
+\begin{enumerate}
+\item[\textup{(a)}] For all $f, g \in A(2r, m')$ and $u, v \in B$,
+  $\langle \Psi(f \otimes u), \Psi(g \otimes v) \rangle
+  = \Psi(\{f, g\}_{2r} \otimes uv)$, where $\{\cdot, \cdot\}_{2r}$ is the
+  Poisson bracket on $A(2r, m')$.
+\item[\textup{(b)}] $\ker(D_K) = \Psi(\F 1 \otimes B)
+  = \operatorname{span}\{Y_n^{(k)} : 0 \le k \le 2^{m_n} - 1\}$ has
+  dimension $2^{m_n} \ge 2$, and
+  $\dim(\im(D_K)) = 2^{|m|} - 2^{m_n}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For $1 \le j \le 2r$, note that $D_{j'}(\omega^{(s)}) = X_j \omega^{(s-1)}$
+for $1 \le s \le r$ (and $0$ for $s = 0$), and $X_j \omega^{(r)} = 0$
+because $X_j$ divides $\omega^{(r)}$ and $X_j^2 = 0$. For $k = 0$,
+$\tilde{D}_{j'}(1) = 0$. For $k \ge 1$,
+\[
+  \tilde{D}_{j'}(Y_n^{(k)})
+  = D_{j'}(Y_n^{(k)}) + X_j D_n(Y_n^{(k)})
+  = \sum_{s=1}^{\min(k,r)} X_j \omega^{(s-1)} X_n^{(k-s)}
+  + \sum_{s=0}^{\min(k-1,r)} X_j \omega^{(s)} X_n^{(k-1-s)}.
+\]
+Substituting $t = s - 1$ in the first sum gives upper limit
+$\min(k, r) - 1 = \min(k - 1, r - 1)$. If $k - 1 < r$, the two sums are
+identical and cancel in characteristic $2$; if $k - 1 \ge r$, the sole
+unmatched term is $t = r$ in the second sum, namely
+$X_j \omega^{(r)} X_n^{(k-1-r)} = 0$. Thus $\tilde{D}_{j'}(Y_n^{(k)}) = 0$.
+
+For (a), since $\tilde{D}_{j'}$ is a derivation annihilating all
+$Y_n^{(k)}$ and restricting to $D_{j'}$ on $A(2r, m')$, Lemma~\ref{lem:psi-alg}
+gives $\tilde{D}_{j'}(\Psi(f \otimes u)) = \Psi(D_{j'}(f) \otimes u)$.
+Substituting into Lemma~\ref{lem:contact-derivs}(c) yields (a).
+
+For (b), by Lemma~\ref{lem:contact-derivs}(b) and the fact that the
+$\tilde{D}_j$ are linearly independent over $A(n, m)$ (their $D_1, \dots, D_{2r}$
+components are literally $D_1, \dots, D_{2r}$), an element
+$\Psi(h) \in A(n, m)$ lies in $\ker(D_K)$ if and only if
+$\tilde{D}_{j'}(\Psi(h)) = 0$ for all $1 \le j \le 2r$, i.e.,
+$(D_{j'} \otimes \mathrm{id}_B)(h) = 0$ for all $1 \le j \le 2r$. Since
+$\bigcap_{j=1}^{2r} \ker D_{j'} = \F 1$ in $A(2r, m')$, this holds iff
+$h \in \F 1 \otimes B$. Hence $\dim \ker(D_K) = \dim B = 2^{m_n}$.
+\end{proof}
+
+\subsection{Perfection of \texorpdfstring{$H(2, (1, m_2))$}{H(2, (1, m2))} and Proof of Theorem~\ref{thm:conj2}}
+
+\begin{proposition}[Structure of $H(2, (1, m_2))$ for $m_2 \ge 2$]
+\label{prop:H2-1-m2}
+Let $\F$ be any field of characteristic $2$ and $m_2 \ge 2$. Then
+$H = H(2, (1, m_2))$ is perfect ($H' = H$), possesses the abelian ideal
+$N(H) = \operatorname{span}\{h_{X_2^{(j)}} : 1 \le j \le 2^{m_2} - 1\}$
+of dimension $2^{m_2} - 1$, and satisfies
+$H / N(H) \cong W(1, (m_2))'$ of dimension $2^{m_2} - 1$.
+\end{proposition}
+
+\begin{proof}
+The basis of $H$ consists of $h_{X_2^{(j)}}$ ($1 \le j \le 2^{m_2} - 1$)
+and $h_{X_1 X_2^{(j)}}$ ($0 \le j \le 2^{m_2} - 2$). We verify $H' = H$:
+\begin{itemize}
+\item For $1 \le k \le 2^{m_2} - 2$: $[h_{X_1}, h_{X_2^{(k+1)}}] = h_{X_2^{(k)}}$.
+  For $k = 2^{m_2} - 1$,
+  $[h_{X_1 X_2}, h_{X_2^{(2^{m_2}-1)}}] = (2^{m_2} - 1) h_{X_2^{(2^{m_2}-1)}} = h_{X_2^{(2^{m_2}-1)}}$.
+\item For $0 \le k \le 2^{m_2} - 3$: $[h_{X_1}, h_{X_1 X_2^{(k+1)}}] = h_{X_1 X_2^{(k)}}$.
+  For $k = 2^{m_2} - 2$, since $m_2 \ge 2$ we have $2^{m_2} - 2 \ge 2$, so
+  both $h_{X_1 X_2}$ and $h_{X_1 X_2^{(2^{m_2}-2)}}$ belong to $H$, and
+  \begin{align*}
+    \bigl[h_{X_1 X_2},\, h_{X_1 X_2^{(2^{m_2}-2)}}\bigr]
+    &= \left(\binom{2^{m_2}-2}{1} + \binom{2^{m_2}-2}{2^{m_2}-2}\right)
+      h_{X_1 X_2^{(2^{m_2}-2)}} \\
+    &= (0 + 1) h_{X_1 X_2^{(2^{m_2}-2)}}
+    = h_{X_1 X_2^{(2^{m_2}-2)}}.
+  \end{align*}
+\end{itemize}
+Thus $H' = H$. Clearly $N(H)$ is abelian (all entries have zero $X_1$-degree),
+and $[h_{X_1 X_2^{(i)}}, h_{X_2^{(k)}}] = \binom{i+k-1}{i} h_{X_2^{(i+k-1)}} \in N(H)$,
+so $N(H)$ is an abelian ideal. Finally, define $\theta : H \to W(1, (m_2))'$
+by $\theta(h_{X_2^{(j)}}) = 0$ and $\theta(h_{X_1 X_2^{(j)}}) = X^{(j)} D_1$
+($0 \le j \le 2^{m_2} - 2$). The bracket
+\[
+  \bigl[h_{X_1 X_2^{(i)}},\, h_{X_1 X_2^{(j)}}\bigr]
+  = \left(\binom{i+j-1}{i} + \binom{i+j-1}{j}\right) h_{X_1 X_2^{(i+j-1)}}
+\]
+matches the structure constants of $W(1, (m_2))'$ from
+\cite[Theorem~1]{BE15}: when $i + j - 1 > 2^{m_2} - 1$ both sides vanish,
+and when $i + j - 1 = 2^{m_2} - 1$ we have
+$\binom{2^{m_2}-1}{i} + \binom{2^{m_2}-1}{j} \equiv 1 + 1 = 0 \pmod 2$
+by Lemma~\ref{lem:lucas}(a) (matching Lemma~\ref{lem:no-tau}). Since
+$W(1, (m_2))'$ is simple of dimension $2^{m_2} - 1$ for $m_2 \ge 2$
+(\cite[Theorem~1]{BE15}), $N(H) = \ker \theta$ is simultaneously the
+nilradical and the solvable radical of $H$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:conj2}]
+Part~(a) and the kernel statement in~(b) follow directly from
+Lemmas~\ref{lem:contact-derivs}, \ref{lem:psi-alg}, and~\ref{lem:ker-dk}.
+By those lemmas, $\im(D_K)$ is isomorphic as a Lie algebra to
+$(A(2r, m') / \F 1) \otimes_{\F} B$ with bracket
+$[f \otimes u, g \otimes v] = \{f, g\}_{2r} \otimes uv$. Because $1 \in B$
+satisfies $1 \cdot u = u$ for all $u \in B$, the derived subalgebra is
+\[
+  K(n, m) = [\im(D_K), \im(D_K)]
+  \cong \bigl(A(2r, m') / \F 1\bigr)' \otimes_{\F} B
+  = H(n-1, m') \otimes_{\F} B,
+\]
+since by Lemma~\ref{lem:no-tau} the Poisson derived subalgebra
+$\{A(2r, m'), A(2r, m')\}_{2r}$ contains no $X^{\tau'}$ term and thus
+projects isomorphically onto $H(n-1, m')$. Its dimension is
+$2^{m_n}(2^{|m'|} - 2)$. This completes~(b).
+
+For~(d), when $n = 3$ and $(m_1, m_2) = (1, 1)$, the algebra $H(2, (1, 1))$
+has basis $\{h_{X_1}, h_{X_2}\}$ with $\{X_1, X_2\} = 1 \equiv 0 \pmod{\F 1}$,
+so $H(2, (1, 1))$ is $2$-dimensional abelian. Hence
+$H \otimes_{\F} B$ is abelian of dimension $2^{m_3 + 1}$. Under all three
+interpretations of $K$:
+\begin{itemize}
+\item if $K = [\im(D_K), \im(D_K)] \cong H \otimes_{\F} B$, then $K' = 0$;
+\item if $K = \im(D_K)$, then $K' \cong H \otimes_{\F} B$ is abelian, so
+  $N(K') = K'$ and $K'/N(K') = 0$;
+\item if $K = (A(n, m), \langle \cdot, \cdot \rangle)'$, then
+  $K / (K \cap \ker D_K) \cong H \otimes_{\F} B$ is abelian with central
+  kernel, so $K'$ is central (hence nilpotent) and $K'/N(K') = 0$.
+\end{itemize}
+In all three cases, $H/N(H) = 0$ as well.
+
+For~(c), assume $(n, m_1, m_2) \neq (3, 1, 1)$. Then $H = H(n-1, m')$ is
+perfect: if $n \ge 5$, or if $n = 3$ and $\min(m_1, m_2) \ge 2$, then $H$
+is non-abelian simple by \cite[Theorem~3]{BE15} (with $N(H) = 0$); if
+$n = 3$ and $\min(m_1, m_2) = 1 < \max(m_1, m_2)$, then $H$ is perfect by
+Proposition~\ref{prop:H2-1-m2} (after swapping $X_1, X_2$ if $m_2 = 1$),
+with abelian ideal $N(H)$ and simple quotient
+$H/N(H) \cong W(1, (\max(m_1, m_2)))'$.
+
+Since $H' = H$ and $1 \in B$, we have
+$(H \otimes_{\F} B)' = H \otimes_{\F} B$. Therefore, for both
+$K = [\im(D_K), \im(D_K)]$ and $K = \im(D_K)$, we obtain
+$K' \cong H \otimes_{\F} B$. Define the filtration of $B$ by
+$\mathfrak{m}_d := \operatorname{span}\{T^{(k)} : d \le k \le 2^{m_n} - 1\}$
+for $d \ge 0$, so $\mathfrak{m}_0 = B$,
+$\mathfrak{m}_a \mathfrak{m}_b \subseteq \mathfrak{m}_{a+b}$, and
+$\mathfrak{m}_{2^{m_n}} = 0$. Set
+\[
+  I := N(H) \otimes_{\F} B + H \otimes_{\F} \mathfrak{m}_1,
+  \qquad
+  I_s := N(H) \otimes_{\F} \mathfrak{m}_{s-1} + H \otimes_{\F} \mathfrak{m}_s
+  \quad (s \ge 1).
+\]
+Then $I_1 = I$ is an ideal of $H \otimes_{\F} B$, and since $N(H)$ is
+abelian (being either $0$ or the abelian ideal of
+Proposition~\ref{prop:H2-1-m2}), we have:
+\begin{align*}
+  [N(H) \otimes \mathfrak{m}_0,\, N(H) \otimes \mathfrak{m}_{s-1}] &= 0, \\
+  [N(H) \otimes \mathfrak{m}_0,\, H \otimes \mathfrak{m}_s] &\subseteq N(H) \otimes \mathfrak{m}_s \subseteq I_{s+1}, \\
+  [H \otimes \mathfrak{m}_1,\, N(H) \otimes \mathfrak{m}_{s-1}] &\subseteq N(H) \otimes \mathfrak{m}_s \subseteq I_{s+1}, \\
+  [H \otimes \mathfrak{m}_1,\, H \otimes \mathfrak{m}_s] &\subseteq H \otimes \mathfrak{m}_{s+1} \subseteq I_{s+1}.
+\end{align*}
+Thus $[I, I_s] \subseteq I_{s+1}$ for all $s \ge 1$. (The abstract
+filtration nilpotency theorem and its index bounds are formalized in
+\texttt{CartanChar2.Nilpotency}; see Appendix~A.) Because
+$\mathfrak{m}_{2^{m_n}} = 0$, we have $I_{2^{m_n} + 1} = 0$ (and
+$I_{2^{m_n}} = 0$ when $N(H) = 0$), so $I$ is nilpotent (hence solvable).
+The quotient satisfies $(H \otimes_{\F} B)/I \cong H/N(H)$, which is
+non-abelian simple. Therefore no proper ideal strictly contains $I$, and
+$H \otimes_{\F} B$ is not solvable (hence not nilpotent). It follows that
+$I$ is simultaneously the unique maximal nilpotent ideal and the unique
+maximal solvable ideal of $H \otimes_{\F} B$, so $K'/N(K') \cong H/N(H)$.
+
+Finally, under the third interpretation
+$\widetilde{K} = (A(n, m), \langle \cdot, \cdot \rangle)'$, the derived
+subalgebra $\widetilde{K}'$ surjects onto $(H \otimes_{\F} B)' = H \otimes_{\F} B$
+with central kernel $Z = \widetilde{K}' \cap \ker(D_K)$. The preimage
+$\widetilde{I}$ of $I$ satisfies $\widetilde{I}^{2^{m_n}+1} \subseteq Z$,
+so $\widetilde{I}^{2^{m_n}+2} = 0$ (nilpotent, hence solvable), and
+$\widetilde{K}'/\widetilde{I} \cong (H \otimes_{\F} B)/I \cong H/N(H)$
+is non-abelian simple. Thus $\widetilde{I} = N(\widetilde{K}')$ (both
+nilradical and solvable radical) and $\widetilde{K}'/N(\widetilde{K}') \cong H/N(H)$.
+\end{proof}
+
+Table~\ref{tab:thm2} summarizes exact $\F_2$ computations confirming
+Theorem~\ref{thm:conj2} across $13$ parameter tuples for $n = 3$ and $n = 5$.
+
+\begin{table}[htb]
+\centering
+\caption{Exact contact algebra dimensions over $\F_2$ confirming
+Theorem~\ref{thm:conj2} (source: \texttt{verify/certificate.json}). Here
+$K = [\im(D_K), \im(D_K)]$, $N = N(K')$, and $Q = K'/N(K') \cong H/N(H)$.}
+\label{tab:thm2}
+\small
+\begin{tabular}{rlrrrrrrr}
+\toprule
+$n$ & $m$ & $\dim A$ & $\dim \ker D_K$ & $\dim \im D_K$ & $\dim K$ & $\dim K'$ & $\dim N$ & $\dim Q$ \\
+\midrule
+% BEGIN_TABLE_THM2
+3 & (1,1,1) & 8 & 2 & 6 & 4 & 0 & 0 & 0 \\
+3 & (1,1,2) & 16 & 4 & 12 & 8 & 0 & 0 & 0 \\
+3 & (2,1,1) & 16 & 2 & 14 & 12 & 12 & 9 & 3 \\
+3 & (1,2,1) & 16 & 2 & 14 & 12 & 12 & 9 & 3 \\
+3 & (2,1,2) & 32 & 4 & 28 & 24 & 24 & 21 & 3 \\
+3 & (1,2,2) & 32 & 4 & 28 & 24 & 24 & 21 & 3 \\
+3 & (2,2,1) & 32 & 2 & 30 & 28 & 28 & 14 & 14 \\
+3 & (2,2,2) & 64 & 4 & 60 & 56 & 56 & 42 & 14 \\
+3 & (3,1,1) & 32 & 2 & 30 & 28 & 28 & 21 & 7 \\
+3 & (3,1,2) & 64 & 4 & 60 & 56 & 56 & 49 & 7 \\
+5 & (1,1,1,1,1) & 32 & 2 & 30 & 28 & 28 & 14 & 14 \\
+5 & (1,1,1,1,2) & 64 & 4 & 60 & 56 & 56 & 42 & 14 \\
+5 & (2,1,1,1,1) & 64 & 2 & 62 & 60 & 60 & 30 & 30 \\
+% END_TABLE_THM2
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusion}
+
+We have completely and unconditionally resolved both conjectures of Brough
+and Eick \cite{BE15} over every field $\F$ of characteristic $2$ (finite
+or infinite, perfect or imperfect) and all positive integer parameter
+tuples $m_i \ge 1$. For Conjecture~1, the isomorphism
+$H(4, (m_1, m_2, m_3, 1)) \cong S(3, (m_1, m_2, m_3))$ holds if and only if
+$\min(m_1, m_3) = 1$: it is realized explicitly by $\Phi$ when
+$\min(m_1, m_3) = 1$, and refuted by the canonical characteristic-$2$
+invariant $\dim K_1(L)$ whenever $\min(m_1, m_3) \ge 2$ (with minimal
+counterexample $H(4, (2, 1, 2, 1)) \not\cong S(3, (2, 1, 2))$ of dimension
+$62$). For Conjecture~2, the differential-algebra splitting
+$A(2r, m') \otimes_{\F} A(1, (m_n)) \xrightarrow{\sim} A(n, m)$ yields
+$K(n, m) \cong H(n-1, m') \otimes_{\F} A(1, (m_n))$ for all odd $n \ge 3$,
+establishing that $K'/N(K')$ is simple and isomorphic to $H/N(H)$ for all
+$(n, m_1, m_2) \neq (3, 1, 1)$ (with both quotients equal to $0$ in the
+excluded abelian case $(3, 1, 1)$) under all three standard
+interpretations of $K(n, m)$, while recording the exact kernel dimension
+$\dim \ker(D_K) = 2^{m_n}$ and the corrected dimension
+$\dim W(1, (l))' = 2^l - 1$.
+
+\appendix
+
+\section{Reproducibility, Verification Artifacts, and Lean 4.36.0 Formalization}
+
+All computational proofs and formal checks are packaged in the companion
+MIT-licensed repository \texttt{brough-eick-cartan-char2} with LF line
+endings (\texttt{.gitattributes}) and a verified \texttt{SHA256SUMS}
+manifest. Every proof in the main text is purely algebraic and complete
+without computer assistance; the artifacts below provide independent
+machine-checked verification of all identities, tables, and core abstract
+lemmas.
+
+\subsection{Scripts, Commands, and Finite Verification Ranges}
+
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{4.5cm}>{\raggedright\arraybackslash}p{6.6cm}}
+\toprule
+File & Exact command & Verified scope \\
+\midrule
+\texttt{verify/verify\_zero\_float.py} & \texttt{python3 verify/verify\_zero\_float.py -{}-check} & Pure-stdlib integer/bitmask $\F_2$ verifier; AST audit \texttt{(0,0,0)}; byte-identical replay against \texttt{verify/certificate.json}. Checks Table~\ref{tab:thm1} ($13$ triples, dim $\le 126$), Table~\ref{tab:iso} ($7$ tuples, $14509$ bracket pairs, $0$ mismatches), $\ker(\divop)$ codim~$3$ for $4$ tuples, Lemma~\ref{lem:squaring} on $(2,1,2,1)$ and $(2,2,2,1)$ ($58 + 122$ $H$-monomials, $84 + 180$ $S$-generators, $0$ Poisson $X^\tau$-hits), Table~\ref{tab:thm2} ($13$ tuples, $n \in \{3, 5\}$, dim $\le 64$, raw $W(n,m)$ bracket checks on all pairs), perfection and quotient of $H(2,(1,m_2))$ ($m_2 \in \{2,3,4\}$), and LCS nilpotency class for $(m_2, m_n) \in \{(2,1), (2,2), (3,1)\}$. \\
+\texttt{verify/hp\_check.py} & \texttt{python3 verify/hp\_check.py} & Independent cross-check using \texttt{math.comb} (no bitmask shortcut): $2197$ Chu-Vandermonde checks ($a, b \le 12$), $651$ Lucas overflow checks ($m \le 5$), non-prime field $\F_4$ check on $H(4,(2,1,2,1))$ ($15$ nonzero $(\lambda, \mu) \in \F_4^2$ pairs), and $50$-digit \texttt{mpmath} check of all $13 + 13$ dimension rows. \\
+\texttt{scripts/check\_tex\_parity.py} & \texttt{python3 scripts/check\_tex\_parity.py} & Parses real table cells in Tables~\ref{tab:thm1} to~\ref{tab:thm2} and checks exact equality with \texttt{verify/certificate.json}, plus hygiene checks (ASCII, dashes, path leaks). \\
+\texttt{tests/test\_all.py} & \texttt{pytest -v -W error tests/test\_all.py} & $8$ tests covering replay, AST audit, Theorem~1, Theorem~2, perfection, nilpotency, \texttt{hp\_check.py}, TeX parity, and LF \texttt{SHA256SUMS}. \\
+\texttt{lean/} & \texttt{lake build \&\& lake env lean AuditAxioms.lean \&\& lake env leanchecker -{}-fresh CartanChar2} & Pure-\texttt{Init} Lean 4.36.0 (\texttt{-DwarningAsError=true}, zero Mathlib, zero \texttt{sorry}, zero \texttt{Classical.choice}, zero \texttt{native\_decide}, zero \texttt{Lean.ofReduceBool}). Checks $35$ theorems listed in Table~\ref{tab:lean}. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Lean 4.36.0 Theorem Inventory}
+
+The Lean formalization covers the core arithmetic, canonical-subspace,
+codimension-separation, and nilpotency-filtration theorems in full
+generality over all natural-number parameters and arbitrary rings/Lie
+algebras of characteristic $2$. It does not formalize the full concrete
+Lie-algebra construction of $H(4, m)$, $S(3, m)$, or $K(n, m)$ or the
+explicit map $\Phi$ of Proposition~\ref{prop:thm1-iso}; those are proved
+analytically in Sections~3 and~4 and checked computationally in
+\texttt{verify/verify\_zero\_float.py}. Every Lean theorem uses only
+axioms contained in $\{\texttt{propext}, \texttt{Quot.sound}\}$:
+$12$ use no axioms, $3$ use only \texttt{[propext]}, and $20$ use
+\texttt{[propext, Quot.sound]}.
+
+\begin{table}[htb]
+\centering
+\caption{All $35$ Pure-\texttt{Init} Lean 4.36.0 theorems in \texttt{lean/CartanChar2/},
+audited by \texttt{AuditAxioms.lean} and re-checked by \texttt{leanchecker -{}-fresh CartanChar2}.}
+\label{tab:lean}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{l>{\raggedright\arraybackslash}p{2.65cm}>{\raggedright\arraybackslash}p{5.0cm}l}
+\toprule
+Theorem name & Module & Scope & Axioms \\
+\midrule
+% BEGIN_TABLE_LEAN
+\texttt{choose\_symm} & \texttt{Lucas} & $\binom{n}{n-k}=\binom{n}{k}$ for $k\le n$ & \texttt{[propext, Quot.sound]} \\
+\texttt{choose\_two\_mul\_self\_mod2} & \texttt{Lucas} & $\binom{2a}{a}\equiv 0\pmod 2$ for $a\ge 1$ & \texttt{[propext, Quot.sound]} \\
+\texttt{vandermonde\_nat} & \texttt{Lucas} & Chu-Vandermonde over $\N$ & \texttt{[propext, Quot.sound]} \\
+\texttt{vandermonde\_mod2} & \texttt{Lucas} & Chu-Vandermonde mod $2$ & \texttt{[propext, Quot.sound]} \\
+\texttt{lucas\_even\_even} & \texttt{Lucas} & $\binom{2n}{2k}\equiv\binom{n}{k}\pmod 2$ & \texttt{[propext, Quot.sound]} \\
+\texttt{lucas\_even\_odd} & \texttt{Lucas} & $\binom{2n}{2k+1}\equiv 0\pmod 2$ & \texttt{[propext, Quot.sound]} \\
+\texttt{lucas\_odd\_even} & \texttt{Lucas} & $\binom{2n+1}{2k}\equiv\binom{n}{k}\pmod 2$ & \texttt{[propext, Quot.sound]} \\
+\texttt{lucas\_odd\_odd} & \texttt{Lucas} & $\binom{2n+1}{2k+1}\equiv\binom{n}{k}\pmod 2$ & \texttt{[propext, Quot.sound]} \\
+\texttt{lucas\_overflow\_mod2} & \texttt{Lucas} & $a,b<2^m\le a+b \Rightarrow \binom{a+b}{a}\equiv 0\pmod 2$ & \texttt{[propext, Quot.sound]} \\
+\texttt{contact\_yn\_overflow\_coeff\_zero} & \texttt{Lucas} & $Y_n^{(a)} Y_n^{(b)}$ overflow coeff vanishes mod $2$ & \texttt{[propext, Quot.sound]} \\
+\texttt{contact\_telescope\_bound} & \texttt{Lucas} & $\min(k,r)-1 = \min(k-1,r-1)$ & \texttt{[propext, Quot.sound]} \\
+\texttt{contact\_telescope\_cases} & \texttt{Lucas} & Telescoping case split for $\tilde{D}_{j'}(Y_n^{(k)})=0$ & \texttt{[propext]} \\
+\texttt{two\_mul\_ne\_pow2\_sub1} & \texttt{Lucas} & $2a\neq 2^m-1$ for $m\ge 1$ & \texttt{[propext, Quot.sound]} \\
+\texttt{two\_mul\_sub1\_ne\_zero} & \texttt{Lucas} & $2a-1\neq 0$ for $a\ge 1$ & \texttt{[propext, Quot.sound]} \\
+\texttt{tau\_odd} & \texttt{Lucas} & $(2^m-1)\bmod 2 = 1$ for $m\ge 1$ & \texttt{[propext, Quot.sound]} \\
+\texttt{ad\_add\_sq} & \texttt{CanonicalSubspace} & $\ad(x+y)^2=\ad(x)^2+\ad(y)^2+\ad([x,y])$ & none \\
+\texttt{ad\_smul\_sq} & \texttt{CanonicalSubspace} & $\ad(\lambda x)^2=\lambda^2\ad(x)^2$ & none \\
+\texttt{inV\_zero} & \texttt{CanonicalSubspace} & $0\in V(L)$ & none \\
+\texttt{inV\_add} & \texttt{CanonicalSubspace} & $V(L)$ closed under addition & none \\
+\texttt{inV\_smul} & \texttt{CanonicalSubspace} & $V(L)$ closed under scalar mult. & none \\
+\texttt{inK1\_zero} & \texttt{CanonicalSubspace} & $0\in K_1(L)$ & none \\
+\texttt{inK1\_add} & \texttt{CanonicalSubspace} & $K_1(L)$ closed under addition & none \\
+\texttt{inK1\_smul} & \texttt{CanonicalSubspace} & $K_1(L)$ closed under scalar mult. & none \\
+\texttt{inV\_preserved\_by\_iso} & \texttt{CanonicalSubspace} & $V(L)$ invariant under Lie isomorphisms & none \\
+\texttt{inK1\_preserved\_by\_iso} & \texttt{CanonicalSubspace} & $K_1(L)$ invariant under Lie isomorphisms & none \\
+\texttt{thm1\_dim\_H4\_eq\_S3} & \texttt{CanonicalSubspace} & $2^{|m'|+1}-2=2(2^{|m'|}-1)$ & \texttt{[propext, Quot.sound]} \\
+\texttt{thm1\_codim\_sep\_m2\_eq\_1} & \texttt{CanonicalSubspace} & $2^{|m'|+1}-13\neq 2^{|m'|+1}-11$ ($m_1,m_3\ge 2, m_2=1$) & \texttt{[propext, Quot.sound]} \\
+\texttt{thm1\_codim\_sep\_m2\_ge\_2} & \texttt{CanonicalSubspace} & $2^{|m'|+1}-14\neq 2^{|m'|+1}-13$ ($m_1,m_2,m_3\ge 2$) & \texttt{[propext, Quot.sound]} \\
+\texttt{thm2\_dim\_K} & \texttt{CanonicalSubspace} & $2^{m_n}(2^s-2)=2^{s+m_n}-2^{m_n+1}$ & \texttt{[propext, Quot.sound]} \\
+\texttt{thm2\_DK\_non\_injective} & \texttt{CanonicalSubspace} & $2^{s+m_n}-2^{m_n}<2^{s+m_n}$ & \texttt{[propext, Quot.sound]} \\
+\texttt{witt\_dim\_gt\_typo} & \texttt{CanonicalSubspace} & $2^{m_2-1}<2^{m_2}-1$ for $m_2\ge 2$ & \texttt{[propext, Quot.sound]} \\
+\texttt{iterated\_br\_vanishes} & \texttt{Nilpotency} & Abstract filtration nilpotency bound & none \\
+\texttt{contact\_ideal\_filtration\_step} & \texttt{Nilpotency} & $[I,I_s]\subseteq I_{s+1}$ index step & \texttt{[propext]} \\
+\texttt{contact\_ideal\_filtration\_vanish} & \texttt{Nilpotency} & $I_{2^{m_n}+1}=0$ index vanishing & \texttt{[propext]} \\
+\texttt{central\_extension\_step} & \texttt{Nilpotency} & Central extension nilpotency step & none \\
+% END_TABLE_LEAN
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Lean table note]
+For \texttt{thm1\_codim\_sep\_m2\_eq\_1} and \texttt{thm1\_codim\_sep\_m2\_ge\_2},
+$2^{|m'|+1} - 13 = D - 11$, $2^{|m'|+1} - 11 = D - 9$, and
+$2^{|m'|+1} - 14 = D - 12$, where $D = 2^{|m'|+1} - 2$.
+\end{remark}
+
+\begin{thebibliography}{9}
+
+\bibitem{BE15}
+T.~Brough and B.~Eick,
+\emph{Graded Lie algebras of Cartan type in characteristic $2$},
+arXiv:1510.02289 [math.RA], October 2015.
+
+\bibitem{PSt06}
+A.~Premet and H.~Strade,
+\emph{Classification of finite dimensional simple Lie algebras in prime characteristics},
+in \emph{Representations of Algebraic Groups, Quantum Groups, and Lie Algebras},
+Contemp.\ Math.\ \textbf{413}, Amer.\ Math.\ Soc., Providence, RI, 2006, pp.~185-214.
+
+\bibitem{Str04}
+H.~Strade,
+\emph{Simple Lie Algebras over Fields of Positive Characteristic, I: Structure Theory},
+de Gruyter Expositions in Mathematics \textbf{38}, Walter de Gruyter, Berlin, 2004.
+
+\bibitem{SFa88}
+H.~Strade and R.~Farnsteiner,
+\emph{Modular Lie Algebras and Their Representations},
+Monographs and Textbooks in Pure and Applied Mathematics \textbf{116},
+Marcel Dekker, New York, 1988.
+
+\bibitem{Zar17}
+C.~Zargeh,
+\emph{A note on simplicity of contact Lie algebras over $\mathrm{GF}(2)$},
+Algebra Discrete Math.\ \textbf{24} (2017), no.~2, 331-336.
+
+\end{thebibliography}
+
+\end{document}

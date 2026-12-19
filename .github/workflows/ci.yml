@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python test dependencies
+        run: pip install pytest mpmath
+      - name: Layer 1 - Zero-float exact GF(2) replay & AST audit
+        run: python3 verify/verify_zero_float.py --check
+      - name: Layer 2 - Independent math.comb, GF(4), and 50-digit mpmath check
+        run: python3 verify/hp_check.py
+      - name: Layer 3 - TeX parity & hygiene
+        run: python3 scripts/check_tex_parity.py
+      - name: Layer 4 - pytest -W error
+        run: pytest -v -W error tests/test_all.py
+      - name: Verify SHA256SUMS manifest (LF)
+        run: |
+          python3 -c "from pathlib import Path; assert b'\r' not in Path('SHA256SUMS').read_bytes()"
+          sha256sum -c SHA256SUMS
+
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan & Lean 4.36.0
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build Pure-Init Lean 4.36.0 and audit axioms
+        working-directory: lean
+        run: |
+          lake build
+          lake env lean AuditAxioms.lean
+          lake env leanchecker --fresh CartanChar2
